@@ -1,0 +1,1904 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aun, Management - ระบบบริหารการเงิน & บัตรเครดิต</title>
+  <!-- Google Fonts: Prompt & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome & Chart.js -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="vendor/chart.umd.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="trello-panel.css">
+<link rel="stylesheet" href="overview-details.css">
+</head>
+<body class="theme-dark">
+  <div class="app-container">
+    <!-- Sidebar / Top Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-wallet"></i>
+        </div>
+        <div class="brand-text">
+          <h2>Aun, Management</h2>
+          <span>ระบบบริหารการเงิน & บัตร</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <a href="#overview" class="nav-item active" data-tab="overview">
+          <i class="fa-solid fa-gauge-high"></i>
+          <span>ภาพรวม</span>
+        </a>
+        <a href="#keepnote" class="nav-item" data-tab="keepnote">
+          <i class="fa-solid fa-book-bookmark" style="color: #f59e0b;"></i>
+          <span>โน๊ตบุ๊ค</span>
+        </a>
+        <a href="#goals" class="nav-item" data-tab="goals">
+          <i class="fa-solid fa-bullseye"></i>
+          <span>เป้าหมายการเงิน</span>
+        </a>
+        <a href="#dashboard" class="nav-item" data-tab="dashboard">
+          <i class="fa-solid fa-credit-card"></i>
+          <span>จัดการบัตร</span>
+        </a>
+        <a href="#investment" class="nav-item" data-tab="investment">
+          <i class="fa-solid fa-arrow-trend-up"></i>
+          <span>ลงทุน</span>
+        </a>
+        <a href="#cashflow" class="nav-item" data-tab="cashflow">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+          <span>รายรับ - รายจ่าย</span>
+        </a>
+        <a href="#trello" class="nav-item" id="nav-item-trello" data-tab="trello"><i class="fa-brands fa-trello"></i><span>Trello</span></a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-outline" id="btn-open-settings" onclick="openSettingsModal()" style="width: 100%; justify-content: center; gap: 8px; padding: 0.65rem 0.85rem; font-weight: 600; border-radius: var(--radius-md);" title="เปิดการตั้งค่าระบบ">
+          <i class="fa-solid fa-gear" style="color: var(--accent-primary);"></i>
+          <span>ตั้งค่าระบบ</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- Top Bar -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="mobile-toggle" id="mobile-toggle">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <button class="btn btn-outline btn-sm btn-back-dashboard" id="btn-back-dashboard" onclick="switchTab('overview')" style="display: none; align-items: center; gap: 6px; padding: 6px 12px; margin-right: 4px;" title="กลับไปหน้าภาพรวม">
+            <i class="fa-solid fa-arrow-left"></i> <span>กลับหน้าภาพรวม</span>
+          </button>
+          <div class="page-title-group">
+            <h1 id="page-heading">ภาพรวม</h1>
+            <p class="subtitle" id="page-subheading">ศูนย์รวมแดชบอร์ดสรุปสุขภาพการเงิน หนี้บัตร พอร์ตลงทุน และกระแสเงินสดครบทุกมิติ</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <!-- SQLite Status Widget -->
+          <div class="sync-status-badge" id="sync-status-badge" onclick="triggerManualSync()" title="คลิกเพื่อตรวจเช็คข้อมูลกับ SQLite">
+            <div class="sync-icon-wrap" id="sync-icon-wrap">
+              <i class="fa-solid fa-database sync-cloud-base"></i>
+              <i class="fa-solid fa-arrows-rotate sync-spin-indicator"></i>
+              <span class="sync-status-dot"></span>
+            </div>
+            <div class="sync-text-group">
+              <span class="sync-title" id="sync-status-text">SQLite (SQL)</span>
+              <span class="sync-time" id="sync-last-time">กำลังตรวจสอบฐานข้อมูล</span>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- TAB 0: EXECUTIVE OVERVIEW DASHBOARD -->
+      <section class="tab-content active" id="tab-overview">
+        <!-- Hero Greeting & Fast Actions Bar -->
+        <div class="overview-welcome-card" style="background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(168, 85, 247, 0.06)); border: 1px solid var(--border-glass); border-radius: var(--radius-lg); padding: 1.25rem 1.5rem; margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div>
+            <div style="font-size: 0.82rem; color: var(--accent-primary); font-weight: 600; display: flex; align-items: center; gap: 6px; margin-bottom: 4px;">
+              <i class="fa-solid fa-sparkles"></i> สรุปภาพรวมสถานะการเงินและความมั่งคั่ง (Financial Overview)
+            </div>
+            <h2 style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary);" id="overview-greeting-title">ภาพรวมสุขภาพทางการเงินทั้งหมดของคุณ</h2>
+            <p style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px;" id="overview-today-date"></p>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-primary btn-sm" onclick="openCashflowModal('expense')" style="padding: 0.5rem 0.9rem;">
+              <i class="fa-solid fa-plus"></i> บันทึกรายรับ/จ่าย
+            </button>
+            <button class="btn btn-outline btn-sm" onclick="openAddItemModal()" style="padding: 0.5rem 0.9rem;">
+              <i class="fa-solid fa-credit-card"></i> บันทึกยอดบัตร
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="switchTab('investment')" style="padding: 0.5rem 0.9rem;">
+              <i class="fa-solid fa-arrow-trend-up"></i> ดูพอร์ตลงทุน
+            </button>
+          </div>
+        </div>
+
+        <!-- 5 Hero Master KPI Cards (Separate Net Cash & Savings Goal) -->
+        <div class="stats-grid">
+          <!-- 1. Net Cashflow -->
+          <div class="stat-card" style="border-color: rgba(56, 189, 248, 0.35); background: linear-gradient(135deg, rgba(56, 189, 248, 0.08), rgba(56, 189, 248, 0.01));">
+            <div class="stat-icon info">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">คงเหลือสุทธิ (Net Cash)</span>
+              <h2 class="stat-value" id="overview-kpi-net-cash" style="color: #38bdf8;">฿0</h2>
+              <span class="stat-desc" id="overview-kpi-net-desc">รายรับ - รายจ่าย</span>
+            </div>
+          </div>
+
+          <!-- 2. Savings & Target Goal -->
+          <div class="stat-card" style="border-color: rgba(6, 182, 212, 0.35); background: linear-gradient(135deg, rgba(6, 182, 212, 0.08), rgba(6, 182, 212, 0.01)); cursor: pointer;" onclick="editSavingsGoal()" title="คลิกเพื่อตั้งเป้าหมายเงินออมประจำเดือน">
+            <div class="stat-icon" style="background: rgba(6, 182, 212, 0.18); color: #06b6d4;">
+              <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div class="stat-info">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="stat-label">เงินออมสะสม & เป้าหมาย</span>
+                <span style="font-size: 0.68rem; color: var(--accent-primary);"><i class="fa-solid fa-pen"></i> ตั้งเป้า</span>
+              </div>
+              <h2 class="stat-value" id="overview-kpi-savings" style="color: #06b6d4;">฿0</h2>
+              <span class="stat-desc" id="overview-kpi-savings-desc">เป้าหมาย: ฿10,000 (0%)</span>
+            </div>
+          </div>
+
+          <!-- 3. Total Credit Debt -->
+          <div class="stat-card" style="border-color: rgba(239, 68, 68, 0.35); background: linear-gradient(135deg, rgba(239, 68, 68, 0.08), rgba(239, 68, 68, 0.01));">
+            <div class="stat-icon" style="background: rgba(239, 68, 68, 0.18); color: #ef4444;">
+              <i class="fa-solid fa-credit-card"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">ยอดหนี้บัตรเครดิตรวม</span>
+              <h2 class="stat-value" id="overview-kpi-total-debt" style="color: #ef4444;">฿0</h2>
+              <span class="stat-desc" id="overview-kpi-debt-desc">จากทุกบัตรที่ใช้งาน</span>
+            </div>
+          </div>
+
+          <!-- 4. Investment Portfolio Value -->
+          <div class="stat-card" style="border-color: rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16, 185, 129, 0.08), rgba(16, 185, 129, 0.01));">
+            <div class="stat-icon success">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">มูลค่าพอร์ตการลงทุนรวม</span>
+              <h2 class="stat-value success" id="overview-kpi-total-invest">฿0</h2>
+              <span class="stat-desc" id="overview-kpi-invest-desc">บัตรเครดิต + เงินสด</span>
+            </div>
+          </div>
+
+          <!-- 5. Money Owed to Us (Lent) -->
+          <div class="stat-card" style="border-color: rgba(245, 158, 11, 0.35); background: linear-gradient(135deg, rgba(245, 158, 11, 0.08), rgba(245, 158, 11, 0.01));">
+            <div class="stat-icon warning">
+              <i class="fa-solid fa-hand-holding-dollar"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">ยอดที่คนอื่นค้างชำระเรา</span>
+              <h2 class="stat-value warning" id="overview-kpi-total-lent">฿0</h2>
+              <span class="stat-desc" id="overview-kpi-lent-desc">รอเก็บเงินคืน</span>
+            </div>
+          </div>
+        </div>
+
+<div id="overview-details">
+<nav class="od-jumps" aria-label="ส่วนของภาพรวม"><a href="#od-flow">01 รายรับ–รายจ่าย</a><a href="#od-invest">02 การลงทุน</a><a href="#od-credit">03 การใช้งานบัตร</a></nav>
+<section class="od-section" id="od-flow"><header class="od-heading"><div><span>01 / CASH FLOW</span><h2>รายรับ–รายจ่ายแบบละเอียด</h2><p>รายการเงินเข้า–ออกที่บันทึกในหน้ารายรับ–รายจ่าย</p></div><label>ช่วงข้อมูล<select class="form-select" id="od-month"><option value="all">ทั้งหมด</option></select></label></header>
+<div class="od-metrics" id="od-flow-metrics"></div><div class="od-grid"><article class="od-card"><h3>แนวโน้มรายเดือน</h3><p>เปรียบเทียบเงินเข้าและเงินออกในแต่ละเดือน</p><div class="od-chart"><canvas id="od-monthly" role="img" aria-label="แนวโน้มรายเดือน"></canvas><span class="od-empty" id="od-empty-monthly" hidden>ยังไม่มีข้อมูลในช่วงนี้</span></div></article><article class="od-card"><h3>กระแสเงินสดรายวัน</h3><p>ส่วนต่างสะสมในช่วงที่เลือก เริ่มจากศูนย์ ไม่ใช่ยอดบัญชีธนาคาร</p><div class="od-chart"><canvas id="od-daily" role="img" aria-label="กระแสเงินสดรายวัน"></canvas><span class="od-empty" id="od-empty-daily" hidden>ยังไม่มีข้อมูลในช่วงนี้</span></div></article><article class="od-card"><h3>รายรับแยกหมวด</h3><p>แหล่งรายรับที่บันทึกไว้</p><div class="od-chart"><canvas id="od-income" role="img" aria-label="รายรับแยกหมวด"></canvas><span class="od-empty" id="od-empty-income" hidden>ยังไม่มีข้อมูลในช่วงนี้</span></div></article><article class="od-card"><h3>รายจ่ายแยกหมวด</h3><p>รวมเงินออมและเงินโอนที่บันทึกเป็นรายจ่าย</p><div class="od-chart"><canvas id="od-expense" role="img" aria-label="รายจ่ายแยกหมวด"></canvas><span class="od-empty" id="od-empty-expense" hidden>ยังไม่มีข้อมูลในช่วงนี้</span></div></article></div><article class="od-card od-table-card"><h3>รายการล่าสุดในช่วงที่เลือก</h3><div class="od-scroll"><table><thead><tr><th>วันที่</th><th>รายการ</th><th>หมวดหมู่</th><th>บัญชี</th><th>จำนวนเงิน</th></tr></thead><tbody id="od-transactions"></tbody></table></div></article></section>
+<section class="od-section" id="od-invest"><header class="od-heading"><div><span>02 / INVESTMENT</span><h2>เงินลงทุนและแหล่งเงิน</h2><p>ยอดหมวดลงทุนที่ยังไม่ปิดรายการทั้งหมด • เงินต้นตามที่บันทึก ไม่ใช่มูลค่าตลาดหรือกำไรรับจริง</p></div><button class="btn btn-outline" onclick="switchTab('investment')">เปิดพอร์ตลงทุน</button></header><div class="od-metrics" id="od-invest-metrics"></div><div class="od-grid"><article class="od-card"><h3>เงินต้นแยกตามรายการ</h3><p>แสดงได้สูงสุด 10 รายการแรก และรวมรายการที่เหลือ</p><div class="od-chart"><canvas id="od-invest-items" role="img" aria-label="เงินต้นแยกตามรายการ"></canvas><span class="od-empty" id="od-empty-invest-items" hidden>ยังไม่มีข้อมูลในช่วงนี้</span></div></article><article class="od-card"><h3>เงินลงทุนมาจากที่ไหน</h3><p>แยกตามบัตรและเงินสด ไม่รวมเป็นสินทรัพย์ซ้ำกับยอดลูกหนี้</p><div class="od-chart"><canvas id="od-invest-source" role="img" aria-label="เงินลงทุนมาจากที่ไหน"></canvas><span class="od-empty" id="od-empty-invest-source" hidden>ยังไม่มีข้อมูลในช่วงนี้</span></div></article></div></section><section class="od-section" id="od-credit"><header class="od-heading"><div><span>03 / CARD USAGE</span><h2>การใช้งานบัตรแต่ละใบ</h2><p>ยอดคงค้างทั้งหมด ไม่ใช่ยอดเฉพาะรอบบิล • วงเงินอ้างอิงรายบัตร ยังไม่หักวงเงินร่วม</p></div><button class="btn btn-outline" onclick="switchTab('cards')">จัดการบัตร</button></header><div class="od-metrics" id="od-card-metrics"></div><div class="od-grid"><article class="od-card"><h3>ยอดใช้และวงเงินคงเหลือ</h3><p>เทียบยอดคงค้างกับวงเงินที่กรอกของแต่ละใบ</p><div class="od-chart"><canvas id="od-card-usage" role="img" aria-label="ยอดใช้และวงเงินคงเหลือ"></canvas><span class="od-empty" id="od-empty-card-usage" hidden>ยังไม่มีข้อมูลในช่วงนี้</span></div></article><article class="od-card"><h3>ใช้บัตรไปกับอะไร</h3><p>แยกยอดคงค้างตามหมวดหมู่ ไม่นำไปรวมซ้ำกับรายจ่ายเงินสด</p><div class="od-chart"><canvas id="od-card-category" role="img" aria-label="ใช้บัตรไปกับอะไร"></canvas><span class="od-empty" id="od-empty-card-category" hidden>ยังไม่มีข้อมูลในช่วงนี้</span></div></article></div><article class="od-card od-table-card"><h3>รายละเอียดวงเงินและวันชำระ</h3><div class="od-scroll"><table><thead><tr><th>บัตร</th><th>ยอดคงค้าง</th><th>วงเงิน</th><th>ใช้ไป</th><th>วันชำระ</th></tr></thead><tbody id="od-card-table"></tbody></table></div></article></section></div>
+        <!-- Overview Notebook & Financial Goals Balanced Dual Grid -->
+        <div class="overview-dual-grid">
+          <!-- 1. Notebook Highlight Card -->
+          <div class="overview-widget-card widget-notebook">
+            <div class="overview-widget-header">
+              <div class="overview-widget-title-group">
+                <span class="overview-widget-icon icon-amber">
+                  <i class="fa-solid fa-book-bookmark"></i>
+                </span>
+                <div>
+                  <h3 class="overview-widget-title">
+                    <span>โน๊ตบุ๊ค</span>
+                    <span class="badge" id="overview-keep-count" style="background: rgba(245, 158, 11, 0.18); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.3); font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full);">3 บันทึก</span>
+                  </h3>
+                  <span class="card-subtitle">บันทึกช่วยจำ เช็คลิสต์ และโน้ตสำคัญ</span>
+                </div>
+              </div>
+              <div class="overview-widget-actions">
+                <button class="btn btn-primary btn-sm btn-overview-action" onclick="switchTab('keepnote')" style="background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #f59e0b; color: #fff;">
+                  <i class="fa-solid fa-arrow-right"></i> เปิดดูโน๊ตบุ๊ค
+                </button>
+              </div>
+            </div>
+            <div id="overview-keep-notes-mini" class="overview-notebook-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- 2. Financial Goals Highlight Card -->
+          <div class="overview-widget-card widget-goals">
+            <div class="overview-widget-header">
+              <div class="overview-widget-title-group">
+                <span class="overview-widget-icon icon-cyan">
+                  <i class="fa-solid fa-bullseye"></i>
+                </span>
+                <div>
+                  <h3 class="overview-widget-title">
+                    <span>เป้าหมายที่กำลังดำเนินการ</span>
+                    <span class="badge" id="overview-goals-count" style="background: rgba(6, 182, 212, 0.18); color: #06b6d4; border: 1px solid rgba(6, 182, 212, 0.3); font-size: 0.7rem; font-weight: 600; padding: 2px 8px; border-radius: var(--radius-full);">0 กำลังทำ</span>
+                  </h3>
+                  <span class="card-subtitle">ความคืบหน้าเก็บเงินซื้อรถ, ปิดหนี้, และเงินสำรอง</span>
+                </div>
+              </div>
+              <div class="overview-widget-actions">
+                <button class="btn btn-outline btn-sm btn-overview-action" onclick="openProjectModal()" style="border-color: rgba(6, 182, 212, 0.4); color: #06b6d4;">
+                  <i class="fa-solid fa-plus"></i> เพิ่มเป้าหมาย
+                </button>
+                <button class="btn btn-primary btn-sm btn-overview-action" onclick="switchTab('goals')" style="background: linear-gradient(135deg, #06b6d4, #0284c7); border-color: #06b6d4; color: #fff;">
+                  <i class="fa-solid fa-arrow-right"></i> ดูทั้งหมด
+                </button>
+              </div>
+            </div>
+            <div id="overview-projects-list" class="overview-goals-list">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Due Dates & Debtor Watchlist Grid -->
+        <div class="dashboard-grid" style="margin-top: 1.5rem;">
+          <!-- Card Payment Due Dates Watchlist -->
+          <div class="glass-card">
+            <div class="card-header-clean">
+              <div>
+                <h3><i class="fa-regular fa-calendar-check" style="color: var(--accent-primary); margin-right: 6px;"></i> วันครบกำหนดชำระบัตรที่ต้องจ่าย</h3>
+                <span class="card-subtitle">สรุปวันครบกำหนดของแต่ละบัตร</span>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('dashboard')">
+                <i class="fa-solid fa-list"></i> จัดการบัตร
+              </button>
+            </div>
+            <div id="overview-due-dates-list" style="display: flex; flex-direction: column; gap: 8px; margin-top: 0.5rem;">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- Debtors Watchlist -->
+          <div class="glass-card">
+            <div class="card-header-clean">
+              <div>
+                <h3><i class="fa-solid fa-users" style="color: var(--color-warning); margin-right: 6px;"></i> สรุปคนที่ยืมรูดบัตร (รอเก็บเงินคืน)</h3>
+                <span class="card-subtitle">รายชื่อและยอดเงินที่ต้องทวงคืน</span>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="switchTab('lent-tracker')">
+                <i class="fa-solid fa-arrow-right"></i> ดูติดตามคนยืม
+              </button>
+            </div>
+            <div id="overview-debtors-list" style="display: flex; flex-direction: column; gap: 8px; margin-top: 0.5rem;">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB: NOTEBOOK (ระบบจดบันทึก & เช็คลิสต์) -->
+      <section class="tab-content" id="tab-keepnote" style="padding-top: 0.25rem;">
+        <div class="keep-container">
+          <!-- 1. Keep Top Toolbar & Search -->
+          <div class="keep-toolbar-header">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <div style="background: linear-gradient(135deg, #f59e0b, #d97706); color: #ffffff; width: 38px; height: 38px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);">
+                <i class="fa-solid fa-book-bookmark"></i>
+              </div>
+              <div>
+                <h3 style="margin: 0; font-size: 1.15rem; font-weight: 800; color: var(--text-primary); display: flex; align-items: center; gap: 6px;">
+                  โน๊ตบุ๊ค
+                </h3>
+                <span style="font-size: 0.74rem; color: var(--text-muted);">
+                  บันทึกช่วยจำ ไอเดีย และเช็คลิสต์ประจำวัน
+                </span>
+              </div>
+            </div>
+
+            <!-- Search Notes Bar -->
+            <div class="keep-search-box">
+              <i class="fa-solid fa-magnifying-glass" style="color: var(--text-muted); font-size: 0.85rem;"></i>
+              <input type="text" id="keep-search-input" class="keep-search-input" placeholder="ค้นหาในโน๊ตบุ๊ค..." oninput="onKeepSearchInput(this.value)">
+              <button type="button" class="btn-dock-icon" onclick="clearKeepSearch()" id="btn-keep-clear-search" style="display: none; font-size: 0.75rem;" title="ล้างการค้นหา">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+
+            <!-- Fast Controls & View Switcher -->
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <!-- Sort Selector (จัดเรียงตาม) -->
+              <div style="display: flex; align-items: center; gap: 5px;">
+                <label for="keep-sort-select" style="font-size: 0.76rem; color: var(--text-muted); font-weight: 600; white-space: nowrap;">
+                  <i class="fa-solid fa-arrow-down-short-wide"></i> จัดเรียง:
+                </label>
+                <select id="keep-sort-select" class="form-select form-select-sm" onchange="onKeepSortChange(this.value)" style="font-size: 0.78rem; font-weight: 600; padding: 4px 8px; border-radius: var(--radius-md); background: var(--bg-card); border: 1px solid var(--border-glass); color: var(--text-primary); cursor: pointer;">
+                  <option value="newest">🕒 ล่าสุด</option>
+                  <option value="oldest">⏳ เก่าสุด</option>
+                  <option value="title">🔤 ชื่อ ก-ฮ</option>
+                  <option value="color">🎨 ตามสี</option>
+                </select>
+              </div>
+
+              <!-- View Switcher (Grid / List) -->
+              <div class="keep-view-switcher-group">
+                <button type="button" class="btn-keep-view active" id="btn-keep-view-grid" onclick="switchKeepViewMode('grid')" title="มุมมองตารางการ์ด (Grid)">
+                  <i class="fa-solid fa-table-cells-large"></i>
+                </button>
+                <button type="button" class="btn-keep-view" id="btn-keep-view-list" onclick="switchKeepViewMode('list')" title="มุมมองรายการ (List)">
+                  <i class="fa-solid fa-list"></i>
+                </button>
+              </div>
+
+              <button type="button" class="btn btn-secondary btn-sm" onclick="exportNotebookJsonFile()" title="ดาวน์โหลด JSON โน๊ตบุ๊ค (เก็บใน attackfile/)" style="font-size: 0.78rem; font-weight: 600;">
+                <i class="fa-solid fa-download"></i> อัปเดต JSON
+              </button>
+              <button class="btn btn-primary btn-sm" onclick="expandKeepCreator()" style="background: linear-gradient(135deg, #f59e0b, #d97706); border-color: #f59e0b; font-size: 0.8rem; font-weight: 600;">
+                <i class="fa-solid fa-plus"></i> จดบันทึกใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- Category Filter Pills -->
+          <div style="display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; align-items: center;">
+            <button class="filter-pill-btn active" data-keep-cat="all" onclick="filterKeepNotes('all')">ทั้งหมด</button>
+            <button class="filter-pill-btn" data-keep-cat="pinned" onclick="filterKeepNotes('pinned')">📌 ปักหมุดไว้</button>
+            <button class="filter-pill-btn" data-keep-cat="finance" onclick="filterKeepNotes('finance')">💰 การเงิน & หนี้</button>
+            <button class="filter-pill-btn" data-keep-cat="work" onclick="filterKeepNotes('work')">💼 งาน & ธุรกิจ</button>
+            <button class="filter-pill-btn" data-keep-cat="idea" onclick="filterKeepNotes('idea')">💡 ไอเดีย</button>
+            <button class="filter-pill-btn" data-keep-cat="shopping" onclick="filterKeepNotes('shopping')">🛒 รายการซื้อของ</button>
+            <button class="filter-pill-btn" data-keep-cat="checklist" onclick="filterKeepNotes('checklist')">✅ มีเช็คลิสต์</button>
+          </div>
+
+          <!-- 2. Floating Note Creator Card (จดบันทึกด่วน โน๊ตบุ๊ค) -->
+          <div class="keep-creator-wrapper">
+            <div class="keep-creator-card" id="keep-creator-card">
+              <!-- Collapsed Mode -->
+              <div class="keep-creator-collapsed" onclick="expandKeepCreator()">
+                <span style="color: var(--text-muted); font-size: 0.92rem; font-weight: 500;">จดบันทึก...</span>
+                <div style="display: flex; gap: 8px; color: var(--text-muted);">
+                  <button type="button" class="btn-dock-icon" title="รายการเช็คลิสต์" onclick="event.stopPropagation(); expandKeepCreator(true);">
+                    <i class="fa-solid fa-square-check"></i>
+                  </button>
+                  <button type="button" class="btn-dock-icon" title="แนบรูป/ไฟล์" onclick="event.stopPropagation(); expandKeepCreator(false); document.getElementById('keep-creator-file-input').click();">
+                    <i class="fa-solid fa-paperclip"></i>
+                  </button>
+                  <button type="button" class="btn-dock-icon" title="บันทึกข้อความ" onclick="event.stopPropagation(); expandKeepCreator(false);">
+                    <i class="fa-solid fa-pen"></i>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Expanded Mode -->
+              <div class="keep-creator-expanded-body">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <input type="text" id="keep-creator-title" class="keep-input-title" placeholder="ชื่อเรื่อง">
+                  <button type="button" class="btn-dock-icon" id="btn-creator-pin" onclick="toggleCreatorPin()" title="ปักหมุดโน้ตนี้">
+                    <i class="fa-regular fa-star" id="icon-creator-pin"></i>
+                  </button>
+                </div>
+
+                <!-- Textarea Body -->
+                <textarea id="keep-creator-body" class="keep-input-body" placeholder="จดบันทึก..."></textarea>
+
+                <!-- Attachments Preview Grid in Creator -->
+                <div class="keep-attachments-preview-grid" id="keep-creator-attachments-preview" style="display: none;"></div>
+                <input type="file" id="keep-creator-file-input" style="display: none;" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" onchange="handleCreatorFileSelect(event)">
+
+                <!-- Dynamic Checklist Builder (Optional) -->
+                <div id="keep-creator-checklist-wrap" style="display: none; flex-direction: column; gap: 6px;">
+                  <div class="keep-checklist-items" id="keep-creator-checklist-items">
+                    <!-- Populated via JS -->
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px; margin-top: 4px;">
+                    <i class="fa-solid fa-plus" style="color: var(--text-muted); font-size: 0.8rem;"></i>
+                    <input type="text" id="keep-creator-new-check-item" class="keep-checklist-input" placeholder="เพิ่มรายการเช็คลิสต์..." onkeydown="handleCreatorChecklistKeydown(event)">
+                  </div>
+                </div>
+
+                <!-- Labels & Tag Selector -->
+                <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+                  <label for="keep-creator-tag" style="font-size: 0.72rem; color: var(--text-muted);">ป้ายกำกับ:</label>
+                  <select id="keep-creator-tag" class="form-select form-select-sm" style="font-size: 0.76rem; padding: 2px 8px; width: auto;">
+                    <option value="general">📝 ทั่วไป</option>
+                    <option value="finance">💰 การเงิน & หนี้</option>
+                    <option value="work">💼 งาน & ธุรกิจ</option>
+                    <option value="idea">💡 ไอเดีย</option>
+                    <option value="shopping">🛒 รายการซื้อของ</option>
+                    <option value="personal">🏠 ส่วนตัว</option>
+                  </select>
+                </div>
+
+                <!-- Footer with Palette & Save -->
+                <div class="keep-creator-footer">
+                  <div class="keep-color-palette" id="keep-creator-palette">
+                    <!-- 10 Notebook theme colors -->
+                    <span class="keep-color-circle active" data-color="default" onclick="selectCreatorColor('default')" style="background: var(--bg-card); border-color: rgba(255,255,255,0.4);" title="ค่าเริ่มต้น"></span>
+                    <span class="keep-color-circle" data-color="coral" onclick="selectCreatorColor('coral')" style="background: #f28b82;" title="ส้มอิฐ / คอรัล"></span>
+                    <span class="keep-color-circle" data-color="orange" onclick="selectCreatorColor('orange')" style="background: #fbbc04;" title="ส้ม"></span>
+                    <span class="keep-color-circle" data-color="yellow" onclick="selectCreatorColor('yellow')" style="background: #fff475;" title="เหลือง"></span>
+                    <span class="keep-color-circle" data-color="green" onclick="selectCreatorColor('green')" style="background: #ccff90;" title="เขียวมิ้นต์"></span>
+                    <span class="keep-color-circle" data-color="teal" onclick="selectCreatorColor('teal')" style="background: #a7ffeb;" title="เขียวขจี / น้ำเงินอมเขียว"></span>
+                    <span class="keep-color-circle" data-color="blue" onclick="selectCreatorColor('blue')" style="background: #cbf0f8;" title="ฟ้าสดใส"></span>
+                    <span class="keep-color-circle" data-color="purple" onclick="selectCreatorColor('purple')" style="background: #d7aefb;" title="ม่วงลาเวนเดอร์"></span>
+                    <span class="keep-color-circle" data-color="pink" onclick="selectCreatorColor('pink')" style="background: #fdcfe8;" title="ชมพู"></span>
+                  </div>
+
+                  <div style="display: flex; gap: 8px; align-items: center;">
+                    <button type="button" class="btn btn-link btn-xs" onclick="document.getElementById('keep-creator-file-input').click()" title="แนบรูปหรือไฟล์ (เก็บใน attackfile/)" style="color: var(--text-muted); font-size: 0.78rem;">
+                      <i class="fa-solid fa-paperclip"></i> แนบไฟล์
+                    </button>
+                    <button type="button" class="btn btn-link btn-xs" onclick="toggleCreatorChecklistMode()" id="btn-toggle-checklist-mode" style="color: var(--text-muted); font-size: 0.78rem;">
+                      <i class="fa-solid fa-list-check"></i> เช็คลิสต์
+                    </button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="closeKeepCreator()" style="font-size: 0.8rem; padding: 4px 10px;">ปิด</button>
+                    <button type="button" class="btn btn-primary btn-sm" onclick="saveKeepNoteFromCreator()" style="background: #f59e0b; border-color: #f59e0b; font-size: 0.8rem; padding: 4px 14px; font-weight: 600;">
+                      บันทึก
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. Pinned Notes Section (📌 โน้ตที่ปักหมุด) -->
+          <div id="keep-pinned-container" style="display: none;">
+            <div class="keep-section-header">
+              <i class="fa-solid fa-thumbtack" style="color: #f59e0b;"></i>
+              <span>ปักหมุดไว้ (PINNED)</span>
+            </div>
+            <div class="keep-notes-grid" id="keep-pinned-grid">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+
+          <!-- 4. Other Notes Section (📝 บันทึกอื่นๆ) -->
+          <div id="keep-others-container">
+            <div class="keep-section-header" id="keep-others-header" style="display: none;">
+              <i class="fa-regular fa-note-sticky"></i>
+              <span>บันทึกอื่นๆ (OTHERS)</span>
+            </div>
+            <div class="keep-notes-grid" id="keep-others-grid">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+
+
+      <!-- TAB: FINANCIAL GOALS (เป้าหมายการเงิน - รถ, หนี้, สำรองฉุกเฉิน) -->
+      <section class="tab-content" id="tab-goals">
+        <!-- Goals Toolbar & Filter Bar -->
+        <div class="projects-toolbar-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 12px;">
+          <!-- Category Filter Pills -->
+          <div class="projects-filter-pills" id="projects-filter-category-wrap" style="display: flex; gap: 6px; flex-wrap: wrap; align-items: center;">
+            <button class="filter-pill-btn active" data-cat="all" onclick="filterProjectsCategory('all')">
+              <i class="fa-solid fa-layer-group"></i> ทั้งหมด
+            </button>
+            <button class="filter-pill-btn" data-cat="car" onclick="filterProjectsCategory('car')">
+              <i class="fa-solid fa-car"></i> ซื้อรถ
+            </button>
+            <button class="filter-pill-btn" data-cat="debt" onclick="filterProjectsCategory('debt')">
+              <i class="fa-solid fa-credit-card"></i> ปิดหนี้
+            </button>
+            <button class="filter-pill-btn" data-cat="emergency" onclick="filterProjectsCategory('emergency')">
+              <i class="fa-solid fa-shield-halved"></i> เงินสำรอง
+            </button>
+            <button class="filter-pill-btn" data-cat="house" onclick="filterProjectsCategory('house')">
+              <i class="fa-solid fa-house"></i> บ้าน/คอนโด
+            </button>
+            <button class="filter-pill-btn" data-cat="travel" onclick="filterProjectsCategory('travel')">
+              <i class="fa-solid fa-plane"></i> ท่องเที่ยว
+            </button>
+            <button class="filter-pill-btn" data-cat="invest" onclick="filterProjectsCategory('invest')">
+              <i class="fa-solid fa-chart-line"></i> ลงทุนก้อนใหญ่
+            </button>
+            <button class="filter-pill-btn" data-cat="other" onclick="filterProjectsCategory('other')">
+              <i class="fa-solid fa-bullseye"></i> อื่นๆ
+            </button>
+          </div>
+
+          <!-- Actions & Search -->
+          <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+            <div class="search-input-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="projects-search-input" class="form-input form-input-sm" placeholder="ค้นหาเป้าหมายการเงิน..." oninput="renderProjects()">
+            </div>
+            <select id="projects-filter-status" class="form-select form-select-sm" onchange="renderProjects()" style="width: auto; min-width: 130px;">
+              <option value="all" selected>ทุกสถานะ</option>
+              <option value="active">กำลังดำเนินการ</option>
+              <option value="completed">🎉 สำเร็จแล้ว</option>
+            </select>
+            <button class="btn btn-primary btn-sm" onclick="openProjectModal()" style="padding: 0.5rem 1rem;">
+              <i class="fa-solid fa-plus"></i> สร้างเป้าหมายการเงินใหม่
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Hero KPI Cards for Financial Goals -->
+        <div class="stats-grid">
+          <!-- 1. Total Target -->
+          <div class="stat-card" style="border-color: rgba(99, 102, 241, 0.35); background: linear-gradient(135deg, rgba(99, 102, 241, 0.09), rgba(99, 102, 241, 0.02));">
+            <div class="stat-icon" style="background: rgba(99, 102, 241, 0.18); color: #818cf8;">
+              <i class="fa-solid fa-flag-checkered"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">เป้าหมายรวมทุกรายการ</span>
+              <h2 class="stat-value" id="stat-projects-total-target" style="color: #818cf8;">฿0</h2>
+              <span class="stat-desc" id="stat-projects-count-desc">0 เป้าหมาย</span>
+            </div>
+          </div>
+
+          <!-- 2. Total Saved -->
+          <div class="stat-card" style="border-color: rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(16, 185, 129, 0.02));">
+            <div class="stat-icon success">
+              <i class="fa-solid fa-piggy-bank"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">สะสม / ชำระแล้วรวม</span>
+              <h2 class="stat-value success" id="stat-projects-total-saved">฿0</h2>
+              <span class="stat-desc" id="stat-projects-saved-desc">ยอดเงินที่ทำได้แล้ว</span>
+            </div>
+          </div>
+
+          <!-- 3. Total Remaining -->
+          <div class="stat-card" style="border-color: rgba(245, 158, 11, 0.35); background: linear-gradient(135deg, rgba(245, 158, 11, 0.09), rgba(245, 158, 11, 0.02));">
+            <div class="stat-icon warning">
+              <i class="fa-solid fa-hourglass-half"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">ยังต้องเก็บเพิ่มอีก</span>
+              <h2 class="stat-value warning" id="stat-projects-total-remaining">฿0</h2>
+              <span class="stat-desc" id="stat-projects-remaining-desc">ยอดคงเหลือสู่เป้าหมาย</span>
+            </div>
+          </div>
+
+          <!-- 4. Avg Progress -->
+          <div class="stat-card" style="border-color: rgba(6, 182, 212, 0.35); background: linear-gradient(135deg, rgba(6, 182, 212, 0.09), rgba(6, 182, 212, 0.02));">
+            <div class="stat-icon info">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">ความคืบหน้าเฉลี่ย</span>
+              <h2 class="stat-value" id="stat-projects-avg-progress" style="color: #06b6d4;">0%</h2>
+              <span class="stat-desc" id="stat-projects-completed-desc">สำเร็จ 0 เป้าหมาย</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Financial Goals Cards Grid Container -->
+        <div class="projects-grid" id="projects-cards-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.25rem; margin-top: 1.5rem;">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- TAB 1: DASHBOARD (CARDS MANAGEMENT) -->
+      <section class="tab-content" id="tab-dashboard">
+        <!-- Month Selector & End-of-Month Summary Toolbar -->
+        <div class="month-selector-bar">
+          <div class="month-selector-left">
+            <div class="month-badge-icon">
+              <i class="fa-regular fa-calendar-days"></i>
+            </div>
+            <div class="month-info-box">
+              <div class="month-title-row">
+                <span class="month-label">ยอดสรุปสิ้นเดือน :</span>
+                <span class="month-current-tag" id="month-badge-current-tag">เดือนปัจจุบัน</span>
+              </div>
+              <div class="month-controls-wrap" style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                <div class="cashflow-date-picker-wrap">
+                  <button class="btn btn-outline btn-sm btn-icon" id="btn-prev-month" onclick="changeSummaryMonth(-1)" title="เลือกเดือนก่อนหน้า" style="padding: 4px 8px;">
+                    <i class="fa-solid fa-chevron-left"></i>
+                  </button>
+                  <div style="display: flex; align-items: center; gap: 6px; padding: 0 4px;">
+                    <i class="fa-regular fa-calendar-days" style="color: var(--accent-primary);"></i>
+                    <input type="month" id="summary-month-input" class="cashflow-month-picker" onchange="onSummaryMonthInputChange(this.value)" title="คลิกเพื่อเปิดปฏิทินเลือกเดือนและปี">
+                  </div>
+                  <button class="btn btn-outline btn-sm btn-icon" id="btn-next-month" onclick="changeSummaryMonth(1)" title="เลือกเดือนถัดไป" style="padding: 4px 8px;">
+                    <i class="fa-solid fa-chevron-right"></i>
+                  </button>
+                </div>
+                <button class="btn btn-secondary btn-sm" id="btn-reset-current-month" onclick="resetToCurrentMonth()" title="กลับไปเดือนปัจจุบัน" style="padding: 0.45rem 0.75rem;">
+                  <i class="fa-solid fa-rotate-left"></i> เดือนปัจจุบัน
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="month-summary-highlights">
+            <div class="month-highlight-card highlight-total">
+              <span class="m-lbl">ยอดต้องจ่ายสิ้นเดือนนี้</span>
+              <h3 class="m-val" id="month-summary-total-due">฿0</h3>
+              <span class="m-sub" id="month-summary-due-desc">รอบบิลสิ้นเดือน</span>
+            </div>
+            <div class="month-highlight-card highlight-lent">
+              <span class="m-lbl">ยอดรอเก็บคนยืมสิ้นเดือน</span>
+              <h3 class="m-val" id="month-summary-lent-due">฿0</h3>
+              <span class="m-sub" id="month-summary-lent-desc">รอรับชำระคืน</span>
+            </div>
+            <div class="month-highlight-card highlight-personal">
+              <span class="m-lbl">ยอดส่วนตัวต้องจ่ายสิ้นเดือน</span>
+              <h3 class="m-val" id="month-summary-personal-due">฿0</h3>
+              <span class="m-sub" id="month-summary-personal-desc">ภาระส่วนตัว</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Summary Metric Cards -->
+        <div class="stats-grid">
+          <div class="stat-card total-debt-card">
+            <div class="stat-icon">
+              <i class="fa-solid fa-wallet"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">ยอดหนี้รวมทั้งหมด</span>
+              <h2 class="stat-value" id="stat-total-debt">฿0</h2>
+              <span class="stat-desc" id="stat-card-usage-desc">จาก 7 บัตรที่เปิดใช้งาน</span>
+            </div>
+          </div>
+
+          <div class="stat-card invest-card">
+            <div class="stat-icon invest">
+              <i class="fa-solid fa-arrow-trend-up"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">ยอดรูดลงทุน (#ลงทุน)</span>
+              <h2 class="stat-value invest-text" id="stat-dashboard-invest-total">฿0</h2>
+              <span class="stat-desc" id="stat-dashboard-invest-count">0 รายการสินทรัพย์</span>
+            </div>
+          </div>
+
+          <div class="stat-card lent-debt-card">
+            <div class="stat-icon warning">
+              <i class="fa-solid fa-users"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">ยอดที่คนอื่นยืมรูด (รอเก็บคืน)</span>
+              <h2 class="stat-value warning" id="stat-lent-debt">฿0</h2>
+              <span class="stat-desc" id="stat-lent-count">0 รายการ</span>
+            </div>
+          </div>
+
+          <div class="stat-card personal-debt-card">
+            <div class="stat-icon success">
+              <i class="fa-solid fa-user-check"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">ยอดหนี้ใช้จ่ายทั่วไป</span>
+              <h2 class="stat-value success" id="stat-personal-debt">฿0</h2>
+              <span class="stat-desc" id="stat-personal-count">0 รายการ</span>
+            </div>
+          </div>
+
+          <div class="stat-card limit-card">
+            <div class="stat-icon info">
+              <i class="fa-solid fa-shield-halved"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">วงเงินรวมทุกบัตร</span>
+              <h2 class="stat-value" id="stat-total-limit">฿0</h2>
+              <span class="stat-desc" id="stat-limit-remaining">คงเหลือ ฿0</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts & Quick Breakdown Row -->
+        <div class="dashboard-grid">
+          <!-- Chart 1: Debt per Card -->
+          <div class="glass-card chart-container-card">
+            <div class="card-header-clean">
+              <div>
+                <h3>สัดส่วนยอดหนี้แยกตามบัตร</h3>
+                <span class="card-subtitle">เปรียบเทียบภาระยอดแต่ละใบ</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-cards-breakdown"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Debt Types (Personal vs Lent vs Installment) -->
+          <div class="glass-card chart-container-card">
+            <div class="card-header-clean">
+              <div>
+                <h3>ประเภทรายการหนี้</h3>
+                <span class="card-subtitle">ส่วนตัว / คนอื่นยืม / ผ่อนสินค้า</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-type-breakdown"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cards Quick Summary Section Toolbar -->
+        <div class="section-header" style="margin-bottom: 0.8rem;">
+          <div class="section-actions-group" style="width: 100%; justify-content: space-between; align-items: center;">
+            <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+              <button id="btn-toggle-collapse-all" class="btn btn-outline btn-sm" onclick="toggleCollapseAllGroups()" title="ย่อ/ขยายกลุ่มบัตรทั้งหมด">
+                <i class="fa-solid fa-folder-minus"></i> <span id="toggle-collapse-text">ย่อทุกกลุ่ม</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="switchTab('cards')" title="ดูรายการบัตรและแจกแจงยอดแต่ละใบ (Breakdown)">
+                <i class="fa-solid fa-layer-group"></i> <span>บัตรทั้งหมด (<strong id="dashboard-card-count">7</strong>)</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="switchTab('breakdown')" title="ดูตารางรวมรายการย่อยทั้งหมดทุกบัตร">
+                <i class="fa-solid fa-list-check"></i> <span>รวมรายการย่อยทั้งหมด</span>
+              </button>
+              <button class="btn btn-secondary btn-sm" onclick="switchTab('lent-tracker')" title="ติดตามยอดที่คนอื่นยืมรูดบัตร">
+                <i class="fa-solid fa-hand-holding-dollar"></i> <span>ติดตามคนยืมรูด</span>
+              </button>
+            </div>
+            <div class="search-filter-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="dashboard-search" placeholder="ค้นหาบัตร หรือรายการ...">
+            </div>
+          </div>
+        </div>
+
+        <div class="cards-grid-grouped" id="dashboard-cards-grid">
+          <!-- Dynamically Rendered Grouped Card Tiles -->
+        </div>
+      </section>
+
+      <!-- TAB 2: CARDS DETAIL & MANAGEMENT -->
+      <section class="tab-content" id="tab-cards">
+        <div class="section-header" style="justify-content: space-between; margin-bottom: 1.25rem;">
+          <button class="btn btn-outline btn-sm" onclick="switchTab('dashboard')" title="กลับไปหน้าภาพรวม">
+            <i class="fa-solid fa-arrow-left"></i> กลับหน้าภาพรวม
+          </button>
+          <button class="btn btn-primary" id="btn-add-new-card">
+            <i class="fa-solid fa-plus"></i> เพิ่มบัตรใบใหม่
+          </button>
+        </div>
+
+        <div class="cards-accordion-container" id="cards-detail-list">
+          <!-- Rendered accordion list of all cards with full nested breakdown -->
+        </div>
+      </section>
+
+      <!-- TAB 3: ALL BREAKDOWN ITEMS -->
+      <section class="tab-content" id="tab-breakdown">
+        <div class="section-header" style="justify-content: space-between; margin-bottom: 1.25rem;">
+          <button class="btn btn-outline btn-sm" onclick="switchTab('dashboard')" title="กลับไปหน้าภาพรวม">
+            <i class="fa-solid fa-arrow-left"></i> กลับหน้าภาพรวม
+          </button>
+          <div class="table-controls" style="justify-content: flex-end; display: flex; align-items: center; gap: 8px;">
+            <select id="filter-card" class="form-select">
+              <option value="all">ทุกบัตร</option>
+            </select>
+            <div style="display: inline-flex; align-items: center; gap: 4px;">
+              <select id="filter-category" class="form-select">
+                <option value="all">ทุกประเภท</option>
+              </select>
+              <button type="button" class="btn btn-outline btn-sm" onclick="openDropdownManager('item_categories')" title="จัดการตัวเลือกประเภทรายการ" style="padding: 0.45rem 0.6rem;">
+                <i class="fa-solid fa-gear"></i>
+              </button>
+            </div>
+            <input type="text" id="filter-item-text" class="form-input" placeholder="ค้นหารายการ หรือ #tag...">
+          </div>
+        </div>
+
+        <div class="glass-card table-responsive">
+          <table class="data-table" id="all-items-table">
+            <thead>
+              <tr>
+                <th>บัตร</th>
+                <th>รายการแจกแจง (Breakdown)</th>
+                <th>ประเภท / Tag</th>
+                <th>ผู้รับผิดชอบ / โน้ต</th>
+                <th>งวดผ่อน / เหลือกี่งวด</th>
+                <th class="text-right">จำนวนเงิน (บาท)</th>
+                <th>สถานะ</th>
+                <th class="text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="all-items-tbody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- TAB 4: INVESTMENT PORTFOLIO (ลงทุนด้วยบัตร & เงินสด + Credit Investment) -->
+      <section class="tab-content" id="tab-investment">
+        <!-- Sub-View Switcher within Investment -->
+        <div class="invest-subnav-bar" style="display: flex; gap: 8px; margin-bottom: 1.25rem; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm invest-subnav-btn active" id="btn-subnav-portfolio" onclick="switchInvestSubView('portfolio')">
+            <i class="fa-solid fa-chart-pie"></i> พอร์ตสินทรัพย์ลงทุน & สถิติ
+          </button>
+          <button class="btn btn-outline btn-sm invest-subnav-btn" id="btn-subnav-simulator" onclick="switchInvestSubView('simulator')">
+            <i class="fa-solid fa-calculator"></i> ระบบจำลอง Credit Investment
+          </button>
+        </div>
+
+        <!-- Sub-View 1: Portfolio View -->
+        <div id="invest-subview-portfolio">
+          <div class="stats-grid">
+            <!-- 1. เงินบัตรที่ลงทุนไป -->
+            <div class="stat-card">
+              <div class="stat-icon" style="background: rgba(99, 102, 241, 0.18); color: #6366f1;">
+                <i class="fa-solid fa-credit-card"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">1. เงินบัตรที่ลงทุนไป</span>
+                <h2 class="stat-value" id="stat-invest-card-total" style="color: #6366f1;">฿0</h2>
+                <span class="stat-desc" id="stat-invest-cards-count">0 ใบที่ใช้รูดลงทุน</span>
+              </div>
+            </div>
+
+            <!-- 2. ลูกหนี้ค้างจ่ายอยู่เท่าไหร่ -->
+            <div class="stat-card">
+              <div class="stat-icon warning">
+                <i class="fa-solid fa-user-clock"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">2. ลูกหนี้ค้างจ่ายอยู่เท่าไหร่</span>
+                <h2 class="stat-value warning" id="stat-invest-unpaid-debt">฿0</h2>
+                <span class="stat-desc" id="stat-invest-unpaid-desc">ยอดลูกหนี้ค้างชำระทั้งหมด</span>
+              </div>
+            </div>
+
+            <!-- 3. ส่วนต่างที่ได้ (กำไร/ผลตอบแทน) -->
+            <div class="stat-card" style="border-color: rgba(0, 255, 136, 0.35); background: linear-gradient(135deg, rgba(0, 255, 136, 0.08), rgba(16, 185, 129, 0.03));">
+              <div class="stat-icon" style="background: rgba(0, 255, 136, 0.2); color: #00ff88; text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+              </div>
+              <div class="stat-info">
+                <span class="stat-label">3. ส่วนต่างที่ได้ (กำไร/ผลตอบแทน)</span>
+                <h2 class="stat-value neon-profit-text" id="stat-invest-diff-total" style="color: #00ff88; text-shadow: 0 0 10px rgba(0, 255, 136, 0.4);">+฿0</h2>
+                <span class="stat-desc" id="stat-invest-diff-desc">กำไรส่วนต่างจากการผ่อน/ลงทุน</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <!-- Investment Chart 1: Distribution by Source / Card Tag -->
+            <div class="glass-card chart-container-card">
+              <div class="card-header-clean">
+                <div>
+                  <h3>สัดส่วนแหล่งเงินลงทุน (แยกตามบัตร & เงินสด)</h3>
+                  <span class="card-subtitle">เปรียบเทียบสัดส่วนเงินลงทุนแต่ละช่องทาง</span>
+                </div>
+              </div>
+              <div class="chart-wrapper">
+                <canvas id="chart-invest-by-card"></canvas>
+              </div>
+            </div>
+
+            <!-- Investment Strategy & Fast Summary -->
+            <div class="glass-card">
+              <div class="card-header-clean">
+                <div>
+                  <h3>สรุปแหล่งเงินทุนที่ใช้สร้างพอร์ต</h3>
+                  <span class="card-subtitle">แจกแจงตามบัตรเครดิตและเงินสด</span>
+                </div>
+              </div>
+              <div class="invest-summary-box" id="invest-cards-summary-list">
+                <!-- Rendered via JS -->
+              </div>
+            </div>
+          </div>
+
+          <div class="section-header" style="justify-content: flex-end; margin-bottom: 1rem;">
+            <div class="table-controls">
+              <select id="filter-invest-source" class="form-select">
+                <option value="all">ทุกแหล่งเงินทุน (บัตร + เงินสด)</option>
+                <option value="cards">เฉพาะที่รูดผ่านบัตรเครดิต</option>
+                <option value="cash">เฉพาะเงินสด / บัญชีธนาคาร</option>
+              </select>
+              <button class="btn btn-primary" onclick="openAddItemModal(null, 'investment')">
+                <i class="fa-solid fa-plus"></i> เพิ่มรายการลงทุนใหม่
+              </button>
+            </div>
+          </div>
+
+          <div class="glass-card table-responsive">
+            <table class="data-table" id="invest-items-table">
+              <thead>
+                <tr>
+                  <th>แหล่งเงินทุน</th>
+                  <th>สินทรัพย์ / รายการลงทุน</th>
+                  <th>ประเภทเงินทุน</th>
+                  <th>รอบบิล / กำหนดจ่าย</th>
+                  <th class="text-right">เงินลงทุน (บาท)</th>
+                  <th>สถานะ</th>
+                  <th class="text-center">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="invest-items-tbody">
+                <!-- Rendered via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Sub-View 2: Embedded Credit Investment Simulator -->
+        <div id="invest-subview-simulator" style="display: none;">
+          <div class="credit-invest-container-frame" style="border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-glass); background: var(--bg-card); min-height: 85vh;">
+            <div style="padding: 0.85rem 1.25rem; border-bottom: 1px solid var(--border-glass); display: flex; justify-content: space-between; align-items: center; background: rgba(0,0,0,0.15);">
+              <div>
+                <strong style="font-size: 1.05rem; color: var(--text-primary);"><i class="fa-solid fa-calculator" style="color: var(--accent-primary); margin-right: 6px;"></i> ระบบ Credit Investment Simulator</strong>
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">โปรแกรมวิเคราะห์และคำนวณผลตอบแทนการลงทุนด้วยบัตรเครดิต (D:\credit-investment)</div>
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="switchInvestSubView('portfolio')">
+                <i class="fa-solid fa-arrow-left"></i> กลับหน้าสรุปพอร์ต
+              </button>
+            </div>
+            <iframe src="credit-investment/index.html" id="credit-investment-iframe" title="Credit Investment System" style="width: 100%; height: 80vh; border: none; display: block;" allow="fullscreen" allowfullscreen></iframe>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: LENT TRACKER -->
+      <section class="tab-content" id="tab-lent-tracker">
+        <div class="section-header" style="justify-content: flex-end; margin-bottom: 1.25rem;">
+          <div class="lent-total-pill">
+            <span>ยอดรวมที่ต้องเก็บคืน:</span>
+            <strong id="lent-tracker-total">฿0</strong>
+          </div>
+        </div>
+
+        <div class="lent-people-grid" id="lent-people-grid">
+          <!-- Rendered via JS -->
+        </div>
+      </section>
+
+      <!-- TAB 6: CASHFLOW / INCOME & EXPENSE TRACKER -->
+      <section class="tab-content" id="tab-cashflow">
+        <!-- Cashflow Toolbar & Month Filter -->
+        <div class="cashflow-toolbar-bar" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; flex-wrap: wrap; gap: 10px;">
+          <!-- Interactive Calendar Month & Year Picker -->
+          <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+            <div class="cashflow-date-picker-wrap">
+              <button class="btn btn-outline btn-sm btn-icon" onclick="stepCashflowMonth(-1)" title="เลือกเดือนก่อนหน้า" style="padding: 4px 8px;">
+                <i class="fa-solid fa-chevron-left"></i>
+              </button>
+              <div style="display: flex; align-items: center; gap: 6px; padding: 0 4px;">
+                <i class="fa-regular fa-calendar-days" style="color: var(--accent-primary);"></i>
+                <input type="month" id="cashflow-month-input" class="cashflow-month-picker" onchange="onCashflowMonthInputChange(this.value)" title="คลิกเพื่อเปิดปฏิทินเลือกเดือนและปี">
+              </div>
+              <button class="btn btn-outline btn-sm btn-icon" onclick="stepCashflowMonth(1)" title="เลือกเดือนถัดไป" style="padding: 4px 8px;">
+                <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+            <button class="btn btn-secondary btn-sm" id="btn-cashflow-reset-current" onclick="resetCashflowToCurrentMonth()" title="กลับไปเดือนปัจจุบัน" style="padding: 0.45rem 0.75rem;">
+              <i class="fa-solid fa-rotate-left"></i> เดือนปัจจุบัน
+            </button>
+            <button class="btn btn-outline btn-sm" id="btn-cashflow-view-all" onclick="toggleCashflowViewAll()" title="ดูรายการทุกเดือนรวมกัน" style="padding: 0.45rem 0.75rem;">
+              <i class="fa-solid fa-layer-group"></i> ดูทุกเดือน
+            </button>
+            <span id="cashflow-selected-month-badge" class="month-current-tag" style="margin-left: 2px;"></span>
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button class="btn btn-success btn-sm" onclick="openCashflowModal('income')" style="padding: 0.5rem 1rem;">
+              <i class="fa-solid fa-circle-plus"></i> บันทึกรายรับ (+)
+            </button>
+            <button class="btn btn-danger btn-sm" onclick="openCashflowModal('expense')" style="padding: 0.5rem 1rem;">
+              <i class="fa-solid fa-circle-minus"></i> บันทึกรายจ่าย (-)
+            </button>
+          </div>
+        </div>
+
+        <!-- Cashflow Stat Cards Grid (4 Distinct Cards) -->
+        <div class="stats-grid">
+          <!-- 1. Total Income -->
+          <div class="stat-card" style="border-color: rgba(16, 185, 129, 0.35); background: linear-gradient(135deg, rgba(16, 185, 129, 0.09), rgba(16, 185, 129, 0.02));">
+            <div class="stat-icon success">
+              <i class="fa-solid fa-arrow-down-long"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">รายรับรวม (Income)</span>
+              <h2 class="stat-value success" id="cashflow-stat-income">฿0</h2>
+              <span class="stat-desc" id="cashflow-income-count">0 รายการ</span>
+            </div>
+          </div>
+
+          <!-- 2. Total Expense -->
+          <div class="stat-card" style="border-color: rgba(239, 68, 68, 0.35); background: linear-gradient(135deg, rgba(239, 68, 68, 0.09), rgba(239, 68, 68, 0.02));">
+            <div class="stat-icon" style="background: rgba(239, 68, 68, 0.18); color: #ef4444;">
+              <i class="fa-solid fa-arrow-up-long"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">รายจ่ายรวม (Expenses)</span>
+              <h2 class="stat-value" id="cashflow-stat-expense" style="color: #ef4444;">฿0</h2>
+              <span class="stat-desc" id="cashflow-expense-count">0 รายการ</span>
+            </div>
+          </div>
+
+          <!-- 3. Net Balance (ยอดคงเหลือสุทธิ) -->
+          <div class="stat-card" style="border-color: rgba(56, 189, 248, 0.35); background: linear-gradient(135deg, rgba(56, 189, 248, 0.09), rgba(56, 189, 248, 0.02));">
+            <div class="stat-icon info">
+              <i class="fa-solid fa-scale-balanced"></i>
+            </div>
+            <div class="stat-info">
+              <span class="stat-label">คงเหลือสุทธิ (Net Cash)</span>
+              <h2 class="stat-value" id="cashflow-stat-net" style="color: #38bdf8;">฿0</h2>
+              <span class="stat-desc" id="cashflow-net-desc">รายรับ - รายจ่าย</span>
+            </div>
+          </div>
+
+          <!-- 4. Savings Goal & Progress (เป้าหมายเงินออม) -->
+          <div class="stat-card" style="border-color: rgba(6, 182, 212, 0.35); background: linear-gradient(135deg, rgba(6, 182, 212, 0.09), rgba(6, 182, 212, 0.02)); cursor: pointer;" onclick="editSavingsGoal()" title="คลิกเพื่อตั้งเป้าหมายเงินออมประจำเดือน">
+            <div class="stat-icon" style="background: rgba(6, 182, 212, 0.18); color: #06b6d4;">
+              <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div class="stat-info">
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span class="stat-label">เงินออม & เป้าหมาย</span>
+                <span style="font-size: 0.68rem; color: var(--accent-primary);"><i class="fa-solid fa-pen"></i> ตั้งเป้า</span>
+              </div>
+              <h2 class="stat-value" id="cashflow-stat-savings" style="color: #06b6d4;">฿0</h2>
+              <span class="stat-desc" id="cashflow-savings-desc">เป้าหมาย: ฿10,000 (0%)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cashflow Charts Grid -->
+        <div class="dashboard-grid">
+          <div class="glass-card chart-container-card">
+            <div class="card-header-clean">
+              <div>
+                <h3>เปรียบเทียบ รายรับ vs รายจ่าย</h3>
+                <span class="card-subtitle">กระแสเงินสดและสัดส่วนเงินออม</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-cashflow-balance"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card chart-container-card">
+            <div class="card-header-clean">
+              <div>
+                <h3>สัดส่วนรายจ่ายแยกตามหมวดหมู่</h3>
+                <span class="card-subtitle">ค่าใช้จ่ายสูงสุดประจำเดือน</span>
+              </div>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="chart-cashflow-categories"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Cashflow Table Section Toolbar -->
+        <div class="section-header" style="justify-content: space-between; margin-bottom: 1rem;">
+          <div class="table-controls" style="width: 100%; justify-content: space-between;">
+            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+              <select id="cashflow-filter-type" class="form-select" onchange="renderCashflowTable()">
+                <option value="all">ทุกประเภท (รายรับ & รายจ่าย)</option>
+                <option value="income">🟢 เฉพาะรายรับ (+)</option>
+                <option value="expense">🔴 เฉพาะรายจ่าย (-)</option>
+              </select>
+              <div style="display: inline-flex; align-items: center; gap: 4px;">
+                <select id="cashflow-filter-category" class="form-select" onchange="renderCashflowTable()">
+                  <option value="all">ทุกหมวดหมู่</option>
+                </select>
+                <button type="button" class="btn btn-outline btn-sm" onclick="openDropdownManager('cashflow_expense_categories')" title="จัดการตัวเลือกหมวดหมู่รายรับ-รายจ่าย" style="padding: 0.45rem 0.6rem;">
+                  <i class="fa-solid fa-gear"></i>
+                </button>
+              </div>
+            </div>
+            <div class="search-filter-box">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" id="cashflow-search" oninput="renderCashflowTable()" placeholder="ค้นหารายรับ/รายจ่าย...">
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card table-responsive">
+          <table class="data-table" id="cashflow-table">
+            <thead>
+              <tr>
+                <th>วันที่</th>
+                <th>ประเภท</th>
+                <th>หมวดหมู่</th>
+                <th>รายการ / รายละเอียด</th>
+                <th>ช่องทาง / แหล่งเงิน</th>
+                <th class="text-right">จำนวนเงิน (บาท)</th>
+                <th class="text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="cashflow-tbody">
+              <!-- Rendered via JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="tab-content" id="tab-trello">
+        <details class="tp-connection" id="tp-connection" open>
+          <summary>เชื่อมต่อบัญชี Trello</summary>
+          <p>ดึงงานจากบอร์ดที่คุณเข้าถึงได้มาแสดงในหน้านี้ กดชื่องานเพื่อเปิดรายละเอียดใน Trello</p>
+          <ol class="tp-steps">
+            <li>เปิด <a href="https://trello.com/apps/admin" target="_blank" rel="noopener noreferrer">หน้าจัดการแอป Trello</a> สร้างหรือเลือกแอป แล้วคัดลอก API Key จากแท็บ Trello Auth</li>
+            <li>วาง API Key ด้านล่าง แล้วกด “รับ Token” เพื่ออนุญาตให้อ่านข้อมูล</li>
+            <li>นำ Token ที่ได้รับมาวาง แล้วกด “เชื่อมต่อ”</li>
+          </ol>
+          <form id="tp-form">
+            <div class="tp-form-row">
+              <label>API Key<input id="tp-key" class="form-input" autocomplete="off" required></label>
+              <button type="button" class="btn btn-outline" id="tp-authorize">รับ Token</button>
+              <label>Token<input id="tp-token" type="password" class="form-input" autocomplete="off" required></label>
+              <button type="submit" class="btn btn-primary" id="tp-connect">เชื่อมต่อ</button>
+            </div>
+          </form>
+          <p>การเชื่อมต่อจำไว้เฉพาะแท็บนี้ ไม่รวม Token ในไฟล์สำรองหรือฐานข้อมูล เมื่อปิดแท็บให้เชื่อมต่อใหม่</p>
+        </details>
+        <div class="tp-toolbar">
+          <label>บอร์ด<select id="tp-boards" class="form-select" disabled><option value="">เชื่อมต่อบัญชีก่อนเลือกบอร์ด</option></select></label>
+          <label>ค้นหางาน<input id="tp-search" class="form-input" type="search" placeholder="ชื่องาน รายละเอียด หรือป้ายกำกับ"></label>
+          <button id="tp-refresh" class="btn btn-primary" type="button" disabled>รีเฟรชงาน</button>
+          <button id="tp-disconnect" class="btn btn-outline" type="button" hidden>ยกเลิกการเชื่อมต่อ</button>
+        </div>
+        <p id="tp-status" class="tp-status" role="status" aria-live="polite">ยังไม่ได้เชื่อมต่อบัญชี Trello</p>
+        <p id="tp-count" class="tp-count"></p>
+        <div id="tp-columns" class="tp-columns" aria-label="รายการงานแยกตามคอลัมน์"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL: ADD / EDIT ITEM (BREAKDOWN) -->
+  <div class="modal" id="modal-item">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-item-title"><i class="fa-solid fa-receipt"></i> เพิ่มรายการในบัตร</h3>
+        <button class="modal-close" data-close="modal-item">&times;</button>
+      </div>
+      <form id="form-item">
+        <input type="hidden" id="item-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="item-card-id">เลือกบัตร <span class="req">*</span></label>
+            <select id="item-card-id" class="form-select" required>
+              <!-- Options populated dynamically -->
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="item-name">ชื่อรายการ / รายละเอียด <span class="req">*</span></label>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">เลือกจากรายการที่เคยใส่ได้</span>
+            </div>
+            <input type="text" id="item-name" class="form-input" list="item-suggestions" placeholder="พิมพ์ชื่อรายการ หรือเลือกจากประวัติ..." required>
+            <datalist id="item-suggestions">
+              <!-- Dynamically populated from previous items -->
+            </datalist>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="item-amount">จำนวนเงิน (บาท) <span class="req">*</span></label>
+              <input type="number" id="item-amount" class="form-input" placeholder="0.00" step="any" min="0" required>
+            </div>
+            <div class="form-group col">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label for="item-category" style="margin-bottom: 0;">ประเภทรายการ <span class="req">*</span></label>
+                <button type="button" class="btn-dropdown-manage-badge" onclick="openDropdownManager('item_categories')" title="แก้ไข/เพิ่ม/ลด ตัวเลือกในประเภทรายการ">
+                  <i class="fa-solid fa-pen-to-square"></i> แก้ไข/เพิ่ม/ลด
+                </button>
+              </div>
+              <select id="item-category" class="form-select" required>
+                <!-- Populated dynamically via Dropdown Manager -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row" id="borrower-row">
+            <div class="form-group col">
+              <label for="item-borrower">ผู้รับผิดชอบ / สินทรัพย์ที่ลงทุน</label>
+              <input type="text" id="item-borrower" class="form-input" placeholder="เช่น ตัวเอง, กิ๊ก, กองทุน K-USXNDQ, หุ้น PTTEP">
+            </div>
+            <div class="form-group col">
+              <label for="item-due-date">วันที่กำหนดชำระ / สิ้นสุด</label>
+              <input type="text" id="item-due-date" class="form-input" placeholder="เช่น 15 หรือ 20/2/2026">
+            </div>
+          </div>
+
+          <!-- Structured Installment Tracking -->
+          <div class="installment-block-card">
+            <div class="installment-header-label">
+              <span><i class="fa-solid fa-clock-rotate-left"></i> ข้อมูลการผ่อนชำระ & จำนวนงวดคงเหลือ</span>
+              <span class="remaining-calc-badge" id="remaining-installments-preview">เหลือกี่งวด: -</span>
+            </div>
+            
+            <div class="form-row" style="margin-top: 8px;">
+              <div class="form-group col">
+                <label for="item-remaining-installments" style="color: var(--color-warning); font-weight: 700;">
+                  <i class="fa-solid fa-hourglass-half"></i> เหลือกี่งวด
+                </label>
+                <input type="number" id="item-remaining-installments" class="form-input" placeholder="เช่น 2 หรือ 10" min="0" style="border-color: rgba(245, 158, 11, 0.5); font-weight: 700;">
+              </div>
+              <div class="form-group col">
+                <label for="item-monthly-payment">ผ่อนเดือนละ (บาท)</label>
+                <input type="number" id="item-monthly-payment" class="form-input" placeholder="เช่น 23620.84" step="any" min="0">
+              </div>
+              <div class="form-group col">
+                <label for="item-current-installment">งวดปัจจุบันที่ (ถ้ามี)</label>
+                <input type="number" id="item-current-installment" class="form-input" placeholder="เช่น 1" min="1">
+              </div>
+            </div>
+
+            <div id="installment-live-calc-box" style="display: none; margin-top: 8px; font-size: 0.82rem; padding: 8px 12px; background: rgba(99, 102, 241, 0.12); border-left: 3px solid var(--accent-primary); border-radius: var(--radius-sm); color: var(--text-primary);">
+              <!-- Dynamically populated live installment summary -->
+            </div>
+          </div>
+
+          <div class="form-row" style="margin-top: 4px;">
+            <div class="form-group col">
+              <label for="item-status">สถานะ</label>
+              <select id="item-status" class="form-select">
+                <option value="unpaid">ยังไม่ชำระ / รอตัดรอบ</option>
+                <option value="waiting_reimburse">รอคนยืมโอนเงินคืน</option>
+                <option value="paid">ชำระแล้วเรียบร้อย</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="item-notes">หมายเหตุเพิ่มเติม</label>
+            <textarea id="item-notes" class="form-textarea" rows="2" placeholder="ใส่บันทึกช่วยจำ..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-item">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-item">บันทึกรายการ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT CARD -->
+  <div class="modal" id="modal-card">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-card-title"><i class="fa-solid fa-credit-card"></i> จัดการข้อมูลบัตร</h3>
+        <button class="modal-close" data-close="modal-card">&times;</button>
+      </div>
+      <form id="form-card">
+        <input type="hidden" id="card-id">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="card-name">ชื่อบัตร <span class="req">*</span></label>
+              <input type="text" id="card-name" class="form-input" placeholder="เช่น บัตร KTC VISA" required>
+            </div>
+            <div class="form-group col">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label for="card-type" style="margin-bottom: 0;">ประเภทบัตร</label>
+                <button type="button" class="btn-dropdown-manage-badge" onclick="openDropdownManager('card_types')" title="แก้ไข/เพิ่ม/ลด ประเภทบัตร">
+                  <i class="fa-solid fa-pen-to-square"></i> แก้ไข/เพิ่ม/ลด
+                </button>
+              </div>
+              <select id="card-type" class="form-select">
+                <!-- Populated dynamically via Dropdown Manager -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label for="card-bank" style="margin-bottom: 0;">ธนาคาร / สถาบัน (กลุ่มบัตร) <span class="req">*</span></label>
+                <button type="button" class="btn-dropdown-manage-badge" onclick="openDropdownManager('card_banks')" title="แก้ไข/เพิ่ม/ลด ธนาคาร/สถาบัน">
+                  <i class="fa-solid fa-pen-to-square"></i> แก้ไข/เพิ่ม/ลด
+                </button>
+              </div>
+              <select id="card-bank" class="form-select">
+                <!-- Populated dynamically via Dropdown Manager -->
+              </select>
+            </div>
+            <div class="form-group col">
+              <label for="card-color">ธีมสีบัตร</label>
+              <select id="card-color" class="form-select">
+                <option value="gradient-ktc">KTC Navy & Titanium</option>
+                <option value="gradient-scb">Card X / SCB Royal Purple</option>
+                <option value="gradient-krungsri">Krungsri Gold/Amber</option>
+                <option value="gradient-kbank">KBANK Emerald Green</option>
+                <option value="gradient-ttb">TTB Electric Blue & Tangerine</option>
+                <option value="gradient-uob">UOB Deep Indigo</option>
+                <option value="gradient-aeon">AEON Vivid Magenta</option>
+                <option value="gradient-dark">Platinum Obsidian</option>
+                <option value="gradient-gold">Champagne Gold</option>
+                <option value="gradient-cyan">Cyber Cyan Neon</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="card-statement-day">วันสรุปยอดรอบบิล (1-31)</label>
+              <input type="number" id="card-statement-day" class="form-input" placeholder="เช่น วันที่ 3" min="1" max="31">
+            </div>
+            <div class="form-group col">
+              <label for="card-due-day">วันครบกำหนดชำระ (1-31)</label>
+              <input type="number" id="card-due-day" class="form-input" placeholder="เช่น วันที่ 23" min="1" max="31">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="card-limit">วงเงินบัตร (บาท)</label>
+              <input type="number" id="card-limit" class="form-input" placeholder="เช่น 50000" min="0" step="any">
+            </div>
+            <div class="form-group col">
+              <label for="card-notes">บันทึกช่วยจำ (เช่น สิทธิประโยชน์ / โปรโมชั่น)</label>
+              <input type="text" id="card-notes" class="form-input" placeholder="เช่น รูดกองทุนได้แต้ม, ผ่อน 0% 10 เดือน">
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" id="btn-delete-card" style="display: none; margin-right: auto;">
+            <i class="fa-solid fa-trash"></i> ลบบัตรนี้
+          </button>
+          <button type="button" class="btn btn-secondary" data-close="modal-card">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูลบัตร</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT CASHFLOW (INCOME / EXPENSE) -->
+  <div class="modal" id="modal-cashflow">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-cashflow-title"><i class="fa-solid fa-money-bill-wave"></i> บันทึก รายรับ - รายจ่าย</h3>
+        <button class="modal-close" data-close="modal-cashflow">&times;</button>
+      </div>
+      <form id="form-cashflow">
+        <input type="hidden" id="cashflow-id">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="cashflow-type">ประเภทรายการ <span class="req">*</span></label>
+              <select id="cashflow-type" class="form-select" onchange="onCashflowTypeModalChange(this.value)" required>
+                <option value="expense">🔴 รายจ่าย (Expense / Outflow)</option>
+                <option value="income">🟢 รายรับ (Income / Inflow)</option>
+              </select>
+            </div>
+            <div class="form-group col">
+              <label for="cashflow-date">วันที่บันทึก <span class="req">*</span></label>
+              <input type="date" id="cashflow-date" class="form-input" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <label for="cashflow-title">ชื่อรายการ / รายละเอียด <span class="req">*</span></label>
+              <span style="font-size: 0.75rem; color: var(--text-muted);">เช่น เงินเดือน, ค่าอาหาร, ค่าน้ำมัน</span>
+            </div>
+            <input type="text" id="cashflow-title" class="form-input" list="cashflow-title-suggestions" placeholder="พิมพ์ชื่อรายการ หรือเลือก..." required>
+            <datalist id="cashflow-title-suggestions">
+              <!-- Dynamically populated -->
+            </datalist>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="cashflow-amount">จำนวนเงิน (บาท) <span class="req">*</span></label>
+              <input type="number" id="cashflow-amount" class="form-input" placeholder="0.00" step="any" min="0" required>
+            </div>
+            <div class="form-group col">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label for="cashflow-category" style="margin-bottom: 0;">หมวดหมู่ <span class="req">*</span></label>
+                <button type="button" class="btn-dropdown-manage-badge" onclick="openDropdownManager(document.getElementById('cashflow-type').value === 'income' ? 'cashflow_income_categories' : 'cashflow_expense_categories')" title="แก้ไข/เพิ่ม/ลด หมวดหมู่รายรับ-รายจ่าย">
+                  <i class="fa-solid fa-pen-to-square"></i> แก้ไข/เพิ่ม/ลด
+                </button>
+              </div>
+              <select id="cashflow-category" class="form-select" required>
+                <!-- Dynamically populated based on Income/Expense -->
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="cashflow-account">ช่องทางการเงิน / บัญชี / บัตร</label>
+            <input type="text" id="cashflow-account" class="form-input" list="cashflow-account-suggestions" placeholder="เช่น เงินสด, บัญชีเงินออม, KBANK, SCB, KTC Visa">
+            <datalist id="cashflow-account-suggestions">
+              <option value="เงินสด">
+              <option value="พร้อมเพย์">
+              <option value="บัญชีเงินออม / ฝากประจำ">
+              <option value="บัญชีเงินสำรองฉุกเฉิน">
+              <option value="พอร์ตหุ้น / กองทุน">
+              <option value="KBANK (กสิกรไทย)">
+              <option value="SCB (ไทยพาณิชย์)">
+              <option value="KTB (กรุงไทย)">
+              <option value="TTB (ทีทีบี)">
+              <option value="KTC Visa">
+              <option value="KTC BangChak">
+              <option value="Card X">
+              <option value="Krungsri First Choice">
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="cashflow-notes">บันทึกช่วยจำ (หมายเหตุ)</label>
+            <textarea id="cashflow-notes" class="form-textarea" rows="2" placeholder="ใส่รายละเอียดเพิ่มเติม..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-danger" id="btn-delete-cashflow" style="display: none; margin-right: auto;">
+            <i class="fa-solid fa-trash"></i> ลบรายการนี้
+          </button>
+          <button type="button" class="btn btn-secondary" data-close="modal-cashflow">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary" id="btn-save-cashflow">บันทึกรายการ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: SYSTEM SETTINGS -->
+  <div class="modal" id="modal-settings">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-gear" style="color: var(--accent-primary);"></i> ตั้งค่าระบบ</h3>
+        <button class="modal-close" data-close="modal-settings">&times;</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 1.15rem;">
+        
+        <!-- Section 1: Appearance & Theme -->
+        <div class="settings-group-card" style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong style="font-size: 0.95rem; color: var(--text-primary);"><i class="fa-solid fa-circle-half-stroke" style="color: var(--accent-primary); margin-right: 6px;"></i> ธีมการแสดงผล</strong>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">สลับระหว่างโหมดมืด (Dark) และโหมดสว่าง (Light)</p>
+            </div>
+            <button class="btn btn-outline btn-sm" id="btn-theme-toggle" style="gap: 6px; padding: 0.45rem 0.85rem;">
+              <i class="fa-solid fa-moon"></i>
+              <span id="theme-text">โหมดมืด</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 2: Logo Customization -->
+        <div class="settings-group-card" style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+              <strong style="font-size: 0.95rem; color: var(--text-primary);"><i class="fa-solid fa-images" style="color: #06b6d4; margin-right: 6px;"></i> ตั้งค่าโลโก้ธนาคาร</strong>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">อัปโหลดไฟล์ภาพ PNG / JPG โลโก้บัตรของคุณเอง</p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="closeModal('modal-settings'); openBankLogosModal();" style="padding: 0.45rem 0.85rem;">
+              <i class="fa-solid fa-upload"></i> จัดการโลโก้
+            </button>
+          </div>
+        </div>
+
+        <!-- Section: Dropdown Options Manager -->
+        <div class="settings-group-card" style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong style="font-size: 0.95rem; color: var(--accent-primary); display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-list-check"></i> จัดการตัวเลือก Dropdown ทุกจุดในระบบ
+              </strong>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+                เพิ่ม แก้ไข หรือลบตัวเลือก เช่น ประเภทรายการบัตร, ธนาคาร, หมวดหมู่รายรับ-รายจ่าย, แท็กโน้ต
+              </p>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" onclick="closeModal('modal-settings'); openDropdownManager('item_categories');" style="padding: 0.45rem 0.85rem; border-color: rgba(99, 102, 241, 0.4); color: var(--accent-primary);">
+              <i class="fa-solid fa-sliders"></i> จัดการตัวเลือก Dropdown
+            </button>
+          </div>
+        </div>
+
+        <!-- Section: SQLite Database Status & Controls -->
+        <div class="settings-group-card" style="background: rgba(99, 102, 241, 0.08); border: 1px solid rgba(99, 102, 241, 0.25); border-radius: var(--radius-md); padding: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong style="font-size: 0.95rem; color: var(--accent-primary); display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-database"></i> ฐานข้อมูล SQLite (SQL Database)
+              </strong>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">
+                จัดเก็บข้อมูลลงฐานข้อมูล <code style="background: rgba(0,0,0,0.25); padding: 1px 5px; border-radius: 4px; color: var(--accent-primary);">db/database.sqlite</code> เป็นหลักโดยตรง 100%
+              </p>
+            </div>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary btn-sm" onclick="saveDataToSql(); showToast('บันทึกข้อมูลลงฐานข้อมูล SQLite เรียบร้อย', 'success');" style="padding: 0.45rem 0.85rem;">
+                <i class="fa-solid fa-database"></i> ซิงค์ SQLite ทันที
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Data Backup & Restore -->
+        <div class="settings-group-card" style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1rem;">
+          <strong style="font-size: 0.95rem; color: var(--text-primary); display: block; margin-bottom: 0.25rem;"><i class="fa-solid fa-database" style="color: #10b981; margin-right: 6px;"></i> สำรอง & นำเข้าข้อมูล (JSON)</strong>
+          <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.85rem;">บันทึกข้อมูลบัตร รายการหนี้ และรายรับ-รายจ่าย ทั้งหมดลงเครื่อง หรือกู้คืนไฟล์สำรอง</p>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button class="btn btn-secondary btn-sm" id="btn-export" style="width: 100%; justify-content: center;">
+              <i class="fa-solid fa-download"></i> สำรองข้อมูล
+            </button>
+            <label class="btn btn-secondary btn-sm" for="import-file" style="width: 100%; cursor: pointer; text-align: center; justify-content: center; margin: 0;">
+              <i class="fa-solid fa-upload"></i> นำเข้าข้อมูล
+              <input type="file" id="import-file" accept=".json" style="display: none;">
+            </label>
+          </div>
+        </div>
+
+        <!-- Section 4: Clear Screen Cache (Safe / No Data Lost) -->
+        <div class="settings-group-card" style="background: var(--bg-card); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong style="font-size: 0.95rem; color: var(--color-warning);"><i class="fa-solid fa-broom" style="margin-right: 6px;"></i> ล้างแคชการแสดงผล</strong>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">รีเฟรชหน่วยความจำและโหลดข้อมูลล่าสุดขึ้นหน้าจอใหม่ <span style="color: var(--color-success); font-weight: 600;">(ข้อมูลไม่หาย)</span></p>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="clearAppCacheOnly();" style="border-color: rgba(245, 158, 11, 0.4); color: var(--color-warning); padding: 0.45rem 0.85rem;">
+              <i class="fa-solid fa-rotate"></i> ล้างแคชหน้าจอ
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 5: Delete All Data (Dangerous / Factory Reset) -->
+        <div class="settings-group-card" style="background: rgba(239, 68, 68, 0.06); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: var(--radius-md); padding: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <div>
+              <strong style="font-size: 0.95rem; color: #ef4444;"><i class="fa-solid fa-triangle-exclamation" style="margin-right: 6px;"></i> ลบข้อมูลทั้งหมด (ล้างเครื่อง)</strong>
+              <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">ลบรายการบัตรและรายรับ-รายจ่ายทั้งหมดเพื่อเริ่มนับศูนย์ใหม่</p>
+            </div>
+            <button class="btn btn-danger btn-sm" onclick="closeModal('modal-settings'); resetAllDataFactory();" style="padding: 0.45rem 0.85rem;">
+              <i class="fa-solid fa-trash-can"></i> ลบข้อมูลทั้งหมด
+            </button>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-settings">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: BANK LOGO SETTINGS (UPLOAD PNG) -->
+  <div class="modal" id="modal-bank-logos">
+    <div class="modal-dialog modal-lg">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-images"></i> ตั้งค่าและอัปโหลดโลโก้ธนาคาร (PNG / JPG)</h3>
+        <button class="modal-close" data-close="modal-bank-logos">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p style="color: var(--text-secondary); margin-bottom: 1.2rem; font-size: 0.85rem; line-height: 1.5;">
+          คุณสามารถเลือกอัปโหลดไฟล์ภาพโลโก้ <strong>PNG (แนะนำแบบโปร่งแสง)</strong> หรือ JPG ที่คุณต้องการเองได้ เพื่อให้แสดงผลในกลุ่มบัตรและบนตัวบัตรอย่างถูกต้อง ข้อมูลจะถูกบันทึกไว้ในเบราว์เซอร์ของคุณทันที
+        </p>
+
+        <div class="bank-logos-settings-list" id="bank-logos-settings-list">
+          <!-- Rendered Bank Logo Upload Rows -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close="modal-bank-logos">ปิดหน้าต่าง</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT PROJECT & FINANCIAL GOAL -->
+  <div class="modal" id="modal-project">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-project-title"><i class="fa-solid fa-bullseye"></i> สร้างโปรเจกต์ & เป้าหมายการเงิน</h3>
+        <button class="modal-close" data-close="modal-project">&times;</button>
+      </div>
+      <form id="form-project">
+        <input type="hidden" id="project-id">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="project-name">ชื่อโปรเจกต์ / เป้าหมาย <span class="req">*</span></label>
+            <input type="text" id="project-name" class="form-input" placeholder="เช่น เก็บเงินซื้อรถ Honda City, ปิดหนี้บัตร KTC, เงินสำรอง 6 เดือน" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label for="project-category" style="margin-bottom: 0;">หมวดหมู่โปรเจกต์</label>
+                <button type="button" class="btn-dropdown-manage-badge" onclick="openDropdownManager('project_categories')" title="แก้ไข/เพิ่ม/ลด หมวดหมู่เป้าหมายการเงิน">
+                  <i class="fa-solid fa-pen-to-square"></i> แก้ไข/เพิ่ม/ลด
+                </button>
+              </div>
+              <select id="project-category" class="form-select">
+                <!-- Populated dynamically via Dropdown Manager -->
+              </select>
+            </div>
+            <div class="form-group col">
+              <label for="project-status">สถานะ</label>
+              <select id="project-status" class="form-select">
+                <option value="active">กำลังดำเนินการ (Active)</option>
+                <option value="completed">🎉 สำเร็จแล้ว (Completed)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="project-target-amount">ยอดเป้าหมาย (บาท) <span class="req">*</span></label>
+              <input type="number" id="project-target-amount" class="form-input" placeholder="เช่น 200000" min="1" step="any" required>
+            </div>
+            <div class="form-group col">
+              <label for="project-current-amount">สะสม / จ่ายได้แล้ว (บาท)</label>
+              <input type="number" id="project-current-amount" class="form-input" placeholder="เช่น 50000" min="0" step="any">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <label for="project-monthly-plan">ตั้งใจเก็บ/จ่ายเดือนละ (บาท)</label>
+              <input type="number" id="project-monthly-plan" class="form-input" placeholder="เช่น 10000" min="0" step="any">
+            </div>
+            <div class="form-group col">
+              <label for="project-target-date">กำหนดวันที่ต้องการบรรลุ</label>
+              <input type="date" id="project-target-date" class="form-input">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="project-account"><i class="fa-solid fa-vault" style="color: #06b6d4; margin-right: 4px;"></i> เก็บเงินไว้ที่ไหน / บัญชีที่เก็บเงิน (Storage Account)</label>
+            <input type="text" id="project-account" class="form-input" placeholder="เช่น บัญชี Dime! ดอกเบี้ย 3%, Kept by Krungsri, SCB Easy, กสิกรไทย, พอร์ตหุ้น" list="project-account-suggestions">
+            <datalist id="project-account-suggestions">
+              <option value="บัญชี Dime! (ดอกเบี้ย 3%)">
+              <option value="Kept by Krungsri (Grow 2.22%)">
+              <option value="K-eSavings (กสิกรไทย)">
+              <option value="SCB Easy / บัญชีออมทรัพย์">
+              <option value="TTB ME save">
+              <option value="ชำระตัดยอดหนี้บัตรเครดิต">
+              <option value="พอร์ตหุ้น / กองทุน Streaming">
+              <option value="พอร์ต InnovestX / Dime!">
+              <option value="สลากออมสิน / ธ.ก.ส.">
+              <option value="เงินสด / ตู้เซฟ">
+            </datalist>
+          </div>
+
+          <div class="form-group">
+            <label for="project-color">ธีมสีการ์ด</label>
+            <select id="project-color" class="form-select">
+              <option value="cyan">Cyber Cyan (ฟ้าคราม)</option>
+              <option value="indigo">Royal Indigo (น้ำเงินม่วง)</option>
+              <option value="emerald">Emerald Green (เขียวมรกต)</option>
+              <option value="rose">Neon Rose (แดงกุหลาบ)</option>
+              <option value="amber">Amber Gold (ทองสว่าง)</option>
+              <option value="purple">Vivid Purple (ม่วงนีออน)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="project-notes">หมายเหตุ / แผนการดำเนินการ</label>
+            <textarea id="project-notes" class="form-textarea" rows="2" placeholder="ใส่บันทึกช่วยจำหรือกลยุทธ์ เช่น โอนเข้าบัญชีดอกเบี้ยสูงทุกวันที่ 25..."></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-project">ยกเลิก</button>
+          <button type="button" class="btn btn-danger" id="btn-delete-project" style="display: none; margin-right: auto;">
+            <i class="fa-solid fa-trash"></i> ลบโปรเจกต์
+          </button>
+          <button type="submit" class="btn btn-primary" id="btn-save-project">บันทึกโปรเจกต์</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: QUICK DEPOSIT / ADD PROGRESS TO PROJECT -->
+  <div class="modal" id="modal-project-deposit">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-project-deposit-title"><i class="fa-solid fa-circle-plus"></i> บันทึกยอดสะสมเข้าโปรเจกต์</h3>
+        <button class="modal-close" data-close="modal-project-deposit">&times;</button>
+      </div>
+      <form id="form-project-deposit">
+        <input type="hidden" id="project-deposit-id">
+        <div class="modal-body">
+          <div style="background: rgba(99, 102, 241, 0.1); border: 1px solid var(--border-glass); border-radius: var(--radius-md); padding: 1rem; margin-bottom: 1rem;">
+            <div style="font-size: 0.8rem; color: var(--text-secondary);">โปรเจกต์:</div>
+            <h4 id="project-deposit-project-name" style="color: var(--accent-primary); font-size: 1.1rem; margin-top: 2px;">-</h4>
+            <div id="project-deposit-current-info" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">-</div>
+          </div>
+
+          <div class="form-group">
+            <label for="project-deposit-amount">จำนวนเงินที่เก็บเพิ่ม / จ่ายเพิ่ม (บาท) <span class="req">*</span></label>
+            <input type="number" id="project-deposit-amount" class="form-input" placeholder="เช่น 5000" min="0.01" step="any" required autofocus>
+          </div>
+
+          <div class="form-group">
+            <label for="project-deposit-note">บันทึกช่วยจำ (ถ้ามี)</label>
+            <input type="text" id="project-deposit-note" class="form-input" placeholder="เช่น เงินออมจากโบนัส, ประหยัดค่าน้ำมัน...">
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-project-deposit">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> บันทึกยอดเพิ่ม</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ADD / EDIT NOTEBOOK NOTE -->
+  <div class="modal" id="modal-keep-note">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modal-keep-note-title"><i class="fa-solid fa-book-bookmark" style="color: #f59e0b;"></i> แก้ไขบันทึกในโน๊ตบุ๊ค</h3>
+        <button class="modal-close" data-close="modal-keep-note">&times;</button>
+      </div>
+      <form id="form-keep-note">
+        <input type="hidden" id="modal-keep-id">
+        <input type="hidden" id="modal-keep-color" value="default">
+        <div class="modal-body">
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2px;">
+              <label for="modal-keep-title" style="font-weight: 700;">ชื่อเรื่อง</label>
+              <button type="button" class="btn-dock-icon" id="btn-modal-keep-pin" onclick="toggleModalKeepPin()" title="ปักหมุด">
+                <i class="fa-regular fa-star" id="icon-modal-keep-pin"></i>
+              </button>
+            </div>
+            <input type="text" id="modal-keep-title" class="form-input" placeholder="ชื่อเรื่องบันทึก (ระบุหรือไม่ก็ได้)...">
+          </div>
+
+          <div class="form-group">
+            <label for="modal-keep-body">เนื้อหาบันทึก</label>
+            <textarea id="modal-keep-body" class="form-textarea" rows="4" placeholder="รายละเอียดบันทึก..."></textarea>
+          </div>
+
+          <!-- Attachments Section (attackfile/) -->
+          <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+              <label style="font-weight: 700; margin: 0; font-size: 0.85rem;"><i class="fa-solid fa-paperclip" style="color: #f59e0b; margin-right: 4px;"></i> ไฟล์แนบ & รูปภาพ (โฟลเดอร์ attackfile/)</label>
+              <button type="button" class="btn btn-sm btn-outline-secondary" onclick="document.getElementById('modal-keep-file-input').click()" style="font-size: 0.76rem; padding: 2px 10px;">
+                <i class="fa-solid fa-plus"></i> เพิ่มไฟล์ / รูปภาพ
+              </button>
+              <input type="file" id="modal-keep-file-input" style="display: none;" multiple accept="image/*,.pdf,.doc,.docx,.xls,.xlsx,.txt,.zip" onchange="handleModalFileSelect(event)">
+            </div>
+            <div class="keep-attachments-preview-grid" id="modal-keep-attachments-preview" style="display: none;"></div>
+            <small style="color: var(--text-muted); font-size: 0.73rem;">ไฟล์จะถูกเชื่อมโยงเก็บไว้ในโฟลเดอร์ <code>attackfile/</code> และบันทึกลงฐานข้อมูล SQLite</small>
+          </div>
+
+          <div class="form-group">
+            <label for="modal-keep-checklist"><i class="fa-solid fa-list-check" style="color: #f59e0b; margin-right: 4px;"></i> รายการเช็คลิสต์ (แยกทีละบรรทัด)</label>
+            <textarea id="modal-keep-checklist" class="form-textarea" rows="3" placeholder="พิมพ์รายการเช็คลิสต์ 1 บรรทัดต่อ 1 ข้อ..."></textarea>
+            <small style="color: var(--text-muted); font-size: 0.75rem;">แต่ละบรรทัดจะกลายเป็น Checkbox ที่สามารถกดติ๊กถูกขีดฆ่าได้</small>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group col">
+              <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
+                <label for="modal-keep-tag" style="margin-bottom: 0;">ป้ายกำกับ / หมวดหมู่</label>
+                <button type="button" class="btn-dropdown-manage-badge" onclick="openDropdownManager('keep_tags')" title="แก้ไข/เพิ่ม/ลด ป้ายกำกับโน้ต">
+                  <i class="fa-solid fa-pen-to-square"></i> แก้ไข/เพิ่ม/ลด
+                </button>
+              </div>
+              <select id="modal-keep-tag" class="form-select">
+                <!-- Populated dynamically via Dropdown Manager -->
+              </select>
+            </div>
+            <div class="form-group col">
+              <label>สีการ์ดบันทึก</label>
+              <div class="keep-color-palette" id="modal-keep-palette" style="padding-top: 6px;">
+                <span class="keep-color-circle" data-color="default" onclick="selectModalColor('default')" style="background: var(--bg-card); border: 1px solid rgba(255,255,255,0.4);" title="ค่าเริ่มต้น"></span>
+                <span class="keep-color-circle" data-color="coral" onclick="selectModalColor('coral')" style="background: #f28b82;" title="ส้มอิฐ"></span>
+                <span class="keep-color-circle" data-color="orange" onclick="selectModalColor('orange')" style="background: #fbbc04;" title="ส้ม"></span>
+                <span class="keep-color-circle" data-color="yellow" onclick="selectModalColor('yellow')" style="background: #fff475;" title="เหลือง"></span>
+                <span class="keep-color-circle" data-color="green" onclick="selectModalColor('green')" style="background: #ccff90;" title="เขียวมิ้นต์"></span>
+                <span class="keep-color-circle" data-color="teal" onclick="selectModalColor('teal')" style="background: #a7ffeb;" title="น้ำเงินอมเขียว"></span>
+                <span class="keep-color-circle" data-color="blue" onclick="selectModalColor('blue')" style="background: #cbf0f8;" title="ฟ้า"></span>
+                <span class="keep-color-circle" data-color="purple" onclick="selectModalColor('purple')" style="background: #d7aefb;" title="ม่วง"></span>
+                <span class="keep-color-circle" data-color="pink" onclick="selectModalColor('pink')" style="background: #fdcfe8;" title="ชมพู"></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-keep-note">ยกเลิก</button>
+          <button type="button" class="btn btn-danger" id="btn-delete-keep-note" onclick="deleteModalKeepNote()" style="display: none; margin-right: auto;">
+            <i class="fa-solid fa-trash"></i> ลบบันทึกนี้
+          </button>
+          <button type="submit" class="btn btn-primary" style="background: #f59e0b; border-color: #f59e0b; font-weight: 600;">
+            <i class="fa-solid fa-check"></i> บันทึก
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DROPDOWN OPTIONS MANAGER (เพิ่ม/ลด/แก้ไข ตัวเลือกทุก Dropdown) -->
+  <div class="modal" id="modal-dropdown-manager">
+    <div class="modal-dialog" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-list-check" style="color: var(--accent-primary);"></i> <span id="dropdown-manager-title">จัดการตัวเลือก Dropdown</span></h3>
+        <button class="modal-close" data-close="modal-dropdown-manager">&times;</button>
+      </div>
+      <div class="modal-body">
+        <!-- Category Navigation Tabs -->
+        <div class="dropdown-manager-tabs" id="dropdown-manager-tabs">
+          <button type="button" class="dropdown-tab-btn active" data-group="item_categories" onclick="switchDropdownManagerTab('item_categories')">
+            <i class="fa-solid fa-receipt"></i> ประเภทรายการบัตร
+          </button>
+          <button type="button" class="dropdown-tab-btn" data-group="card_banks" onclick="switchDropdownManagerTab('card_banks')">
+            <i class="fa-solid fa-building-columns"></i> ธนาคาร / สถาบัน
+          </button>
+          <button type="button" class="dropdown-tab-btn" data-group="card_types" onclick="switchDropdownManagerTab('card_types')">
+            <i class="fa-solid fa-credit-card"></i> ประเภทบัตร
+          </button>
+          <button type="button" class="dropdown-tab-btn" data-group="cashflow_expense_categories" onclick="switchDropdownManagerTab('cashflow_expense_categories')">
+            <i class="fa-solid fa-arrow-down" style="color: #ef4444;"></i> หมวดหมู่รายจ่าย
+          </button>
+          <button type="button" class="dropdown-tab-btn" data-group="cashflow_income_categories" onclick="switchDropdownManagerTab('cashflow_income_categories')">
+            <i class="fa-solid fa-arrow-up" style="color: #10b981;"></i> หมวดหมู่รายรับ
+          </button>
+          <button type="button" class="dropdown-tab-btn" data-group="project_categories" onclick="switchDropdownManagerTab('project_categories')">
+            <i class="fa-solid fa-bullseye"></i> เป้าหมายการเงิน
+          </button>
+          <button type="button" class="dropdown-tab-btn" data-group="keep_tags" onclick="switchDropdownManagerTab('keep_tags')">
+            <i class="fa-solid fa-tags"></i> ป้ายกำกับโน้ต
+          </button>
+        </div>
+
+        <!-- Add New Option Card -->
+        <div style="background: rgba(99, 102, 241, 0.08); border: 1px dashed rgba(99, 102, 241, 0.3); border-radius: var(--radius-md); padding: 12px 14px; margin-bottom: 1rem;">
+          <form id="form-add-dropdown-opt" onsubmit="onAddDropdownOption(event)" style="display: flex; gap: 8px; flex-wrap: wrap; align-items: flex-end;">
+            <div style="flex: 2; min-width: 180px;">
+              <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-primary); margin-bottom: 3px; display: block;">
+                ชื่อตัวเลือกใหม่ <span class="req">*</span>
+              </label>
+              <input type="text" id="new-dropdown-opt-name" class="form-input" placeholder="เช่น 📚 หนังสือ/คอร์สเรียน หรือ UOB TMRW" required style="padding: 0.45rem 0.75rem; font-size: 0.85rem;">
+            </div>
+            <div style="flex: 1; min-width: 120px;">
+              <label style="font-size: 0.78rem; font-weight: 600; color: var(--text-muted); margin-bottom: 3px; display: block;">
+                รหัส Key (เว้นว่างได้)
+              </label>
+              <input type="text" id="new-dropdown-opt-id" class="form-input" placeholder="auto-generated" style="padding: 0.45rem 0.75rem; font-size: 0.85rem;">
+            </div>
+            <button type="submit" class="btn btn-primary" style="padding: 0.45rem 1rem; font-size: 0.85rem; height: 38px;">
+              <i class="fa-solid fa-plus"></i> เพิ่มตัวเลือก
+            </button>
+          </form>
+        </div>
+
+        <!-- Options List Header -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+          <span style="font-size: 0.82rem; font-weight: 700; color: var(--text-secondary);" id="dropdown-current-group-label">
+            รายการตัวเลือกทั้งหมด
+          </span>
+          <button type="button" class="btn btn-outline btn-sm" onclick="resetDropdownGroupToDefault()" style="font-size: 0.72rem; padding: 2px 8px; color: var(--text-muted);">
+            <i class="fa-solid fa-rotate-left"></i> คืนค่าเริ่มต้นหมวดนี้
+          </button>
+        </div>
+
+        <!-- Options Container -->
+        <div class="dropdown-options-list" id="dropdown-options-list">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" data-close="modal-dropdown-manager" style="min-width: 100px;">
+          เสร็จสิ้น
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: IMAGE LIGHTBOX PREVIEW -->
+  <div class="modal" id="modal-image-lightbox" style="backdrop-filter: blur(10px); background: rgba(10, 15, 29, 0.88);">
+    <div style="position: relative; max-width: 90vw; max-height: 90vh; margin: 40px auto; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+      <button class="modal-close" data-close="modal-image-lightbox" style="position: absolute; top: -16px; right: -16px; color: #fff; font-size: 1.5rem; background: rgba(239, 68, 68, 0.9); border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; z-index: 10; box-shadow: 0 4px 12px rgba(0,0,0,0.4);">&times;</button>
+      <img id="lightbox-image" src="" alt="Preview" style="max-width: 85vw; max-height: 75vh; object-fit: contain; border-radius: var(--radius-lg); box-shadow: 0 16px 48px rgba(0,0,0,0.7); border: 1px solid var(--border-glass);">
+      <div id="lightbox-caption" style="color: #f8fafc; font-size: 0.88rem; margin-top: 14px; font-weight: 600; text-align: center; background: rgba(30, 41, 59, 0.85); padding: 6px 18px; border-radius: 20px; border: 1px solid var(--border-glass);"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script src="app.js"></script>
+<script src="overview-details.js"></script>
+  <script src="trello-panel.js"></script>
+</body>
+</html>
+

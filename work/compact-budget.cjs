@@ -1,0 +1,8 @@
+const fs=require('fs'),p='assets/js/budget-planner.js';let s=fs.readFileSync(p,'utf8');
+const a=s.indexOf(' function renderRows(){'),b=s.indexOf(' function renderResult(){',a);
+s=s.slice(0,a)+` function renderRows(){refreshGoals();$('rows').innerHTML=rows.map((r,i)=>\`<div class="budget-compact-item" data-index="\${i}"><div class="budget-compact-fields"><input aria-label="ชื่อรายการ" class="form-input" data-field="name" value="\${escapeHtml(r.name)}" \${r.projectId?'readonly':''}><input aria-label="งบที่ต้องการ" class="form-input" data-field="amount" type="number" min="0" max="999999999" step="0.01" value="\${r.amount}"><select aria-label="ความสำคัญ" class="form-select" data-field="priority">\${[['high','จำเป็นก่อน'],['normal','สำคัญ'],['low','ถ้ามีเงินเหลือ']].map(([value,label])=>\`<option value="\${value}" \${r.priority===value?'selected':''}>\${label}</option>\`).join('')}</select><button class="btn btn-outline" data-remove="\${i}" aria-label="นำรายการออกจากแผน">×</button></div><p class="budget-goal-hint"></p></div>\`).join('');renderResult(); }
+`+s.slice(b);
+const c=s.indexOf(' function renderResult(){'),d=s.indexOf("const income=Number($('income').value)",c);
+s=s.slice(0,c)+` function renderResult(){rows.forEach((r,i)=>{const card=$('rows').querySelector(\`[data-index="\${i}"]\`),hint=card?.querySelector('.budget-goal-hint');if(hint)hint.textContent=r.projectId?\`ตามเป้าหมาย: เก็บเดือนละ \${formatMoney(r.goalMonthlyAmount||0)} • เก็บแล้ว \${formatMoney(r.saved)} / \${formatMoney(r.target)} • ยังขาด \${formatMoney(Math.max(0,r.target-r.saved))}\`:'';});`+s.slice(d);
+s=s.replace('ยอดเก็บรายเดือนดึงจากเป้าหมายการเงิน • กดดูเป้าหมายเพื่อแก้ข้อมูล','กดดึงรายการเพื่อเติมยอดตามเป้า แล้วแก้จำนวนเงินที่ต้องการแบ่งได้');
+fs.writeFileSync(p,s);

@@ -1,0 +1,1 @@
+const fs=require('fs');const p='assets/js/app.js';let s=fs.readFileSync(p,'utf8');s=s.replace('${escapeHtml(catMeta.name)}','${escapeHtml(catMeta.name.replace(/^[\\p{Extended_Pictographic}\\p{Regional_Indicator}\\uFE0F\\u200D\\s]+/u,\'\'))}');fs.writeFileSync(p,s);

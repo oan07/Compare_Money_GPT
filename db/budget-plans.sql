@@ -1,0 +1,17 @@
+CREATE TABLE IF NOT EXISTS budget_plans (
+ user_id BIGINT UNSIGNED NOT NULL,
+ month_key CHAR(7) NOT NULL,
+ plan_json LONGTEXT NOT NULL,
+ updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+ PRIMARY KEY(user_id,month_key)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+CREATE TABLE IF NOT EXISTS budget_plan_history (
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+ user_id BIGINT UNSIGNED NOT NULL,
+ month_key CHAR(7) NOT NULL,
+ plan_json LONGTEXT NOT NULL,
+ saved_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+ deleted TINYINT NOT NULL DEFAULT 0,
+ INDEX budget_history_user(user_id,id),
+ INDEX budget_history_month(user_id,month_key,id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

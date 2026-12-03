@@ -1,0 +1,8 @@
+Options -Indexes
+DirectoryIndex index.php
+RewriteEngine On
+RewriteRule (^|/)(\.git|\.env)(/|$) - [F,L]
+RewriteRule ^index\.html$ index.php [L]
+<FilesMatch "^(config\.php|.*\.(sqlite|sql|bak|log))$">
+Require all denied
+</FilesMatch>

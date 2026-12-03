@@ -1,0 +1,25 @@
+PASS: Page session guard
+PASS: API session guard
+PASS: Invalid password rejected
+PASS: Login password_verify and session
+PASS: Trello removed
+PASS: Settings Logo and Theme only
+PASS: MySQL application state available
+PASS: CSRF mutation guard
+PASS: Investment create
+PASS: Unrealized personal profit
+PASS: Investment update and realized loss
+PASS: Card funding profit
+PASS: Sale date validation
+PASS: Simple form direct profit and optional sale date
+PASS: Simple form cash card loss and sale date
+PASS: Investment delete and test cleanup
+PASS: Private path blocked: db/legacy/database.sqlite
+PASS: Private path blocked: work/backups/
+PASS: Private path blocked: tools/migrate.php
+PASS: Private path blocked: views/app.html
+PASS: Private path blocked: outputs/LOCAL-LOGIN.txt
+PASS: Private path blocked: config.php
+PASS: Direct index.html protected
+PASS: Simulator session guard
+PASS: Logout invalidates session

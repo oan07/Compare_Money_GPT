@@ -1,0 +1,16 @@
+* {box-sizing:border-box}
+.sidebar-close {display:none}
+body {overflow-x:hidden}
+.btn,button,.nav-item {min-height:44px}
+.form-input,.form-select,input,select,textarea {max-width:100%;min-height:44px}
+.table-container,.table-responsive,.od-scroll {max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.login-page {min-height:100dvh;display:grid;place-items:center;padding:20px}
+.login-card {width:min(100%,420px);padding:28px;border:1px solid var(--border-glass);border-radius:18px;background:var(--bg-card)}
+.login-card label {display:block;margin:18px 0}.login-card input {display:block;width:100%;margin-top:8px}.login-card button {width:100%}
+.portfolio-summary {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:16px 0}
+.portfolio-summary article,.portfolio-entry {padding:18px;background:var(--bg-card);border:1px solid var(--border-glass);border-radius:12px}
+.portfolio-summary strong {display:block;font-size:1.3rem;margin-top:8px}
+.portfolio-entries {display:grid;gap:12px}.portfolio-entry h3 {overflow-wrap:anywhere}.portfolio-entry p {margin:8px 0}
+.investment-fields {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.investment-fields label {display:grid;gap:6px}.investment-fields input,.investment-fields select,.investment-fields textarea {width:100%}
+@media(max-width:768px){.main-content {min-width:0;width:100%;margin-left:0}.stats-grid,.charts-grid,.od-grid {grid-template-columns:1fr!important}.modal-dialog {max-width:calc(100vw - 24px)!important;margin:12px!important;max-height:calc(100dvh - 24px);overflow:auto}.investment-fields {grid-template-columns:1fr}.page-header,.filter-bar,.toolbar {flex-wrap:wrap;gap:10px}.settings-group-card>div {flex-wrap:wrap;gap:12px}.sidebar.mobile-open {max-width:calc(100vw - 44px)}table {white-space:nowrap}.portfolio-summary {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:768px){.sidebar-close {display:block;position:absolute;right:8px;top:8px;z-index:2;width:44px;border:0;border-radius:8px;background:var(--bg-card);color:var(--text-primary)}.sidebar:not(.mobile-open) {visibility:hidden;pointer-events:none}.investment-fields input[type=checkbox] {width:20px;min-height:20px;vertical-align:middle}}

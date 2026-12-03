@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="100%" height="100%">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#06b6d4"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="360" rx="16" fill="url(#bg)"/>
+  <rect x="24" y="24" width="552" height="312" rx="12" fill="none" stroke="#334155" stroke-width="2"/>
+  
+  <text x="50" y="70" font-family="'Prompt', sans-serif" font-size="22" font-weight="bold" fill="#f8fafc">🚗 แผนดาวน์รถยนต์ &amp; เปรียบเทียบดอกเบี้ย</text>
+  <text x="50" y="100" font-family="'Prompt', sans-serif" font-size="14" fill="#94a3b8">เป้าหมายเงินดาวน์: ฿200,000 | ระยะเวลา: 12 เดือน</text>
+  
+  <rect x="50" y="130" width="500" height="16" rx="8" fill="#1e293b" stroke="#475569"/>
+  <rect x="50" y="130" width="300" height="16" rx="8" fill="url(#accent)"/>
+  <text x="50" y="175" font-family="'Prompt', sans-serif" font-size="14" font-weight="bold" fill="#10b981">สะสมแล้ว: ฿120,000 (60%)</text>
+  <text x="440" y="175" font-family="'Prompt', sans-serif" font-size="14" fill="#f59e0b">ขาดอีก: ฿80,000</text>
+  
+  <rect x="50" y="200" width="235" height="100" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="65" y="230" font-family="'Prompt', sans-serif" font-size="14" font-weight="bold" fill="#38bdf8">ธนาคาร A (ดอกเบี้ย 1.89%)</text>
+  <text x="65" y="255" font-family="'Prompt', sans-serif" font-size="12" fill="#cbd5e1">ผ่อนเดือนละ: ฿8,420</text>
+  <text x="65" y="278" font-family="'Prompt', sans-serif" font-size="12" fill="#10b981">ฟรีประกันภัยชั้น 1 + พรบ.</text>
+
+  <rect x="315" y="200" width="235" height="100" rx="8" fill="#1e293b" stroke="#334155"/>
+  <text x="330" y="230" font-family="'Prompt', sans-serif" font-size="14" font-weight="bold" fill="#f59e0b">ธนาคาร B (ดอกเบี้ย 1.99%)</text>
+  <text x="330" y="255" font-family="'Prompt', sans-serif" font-size="12" fill="#cbd5e1">ผ่อนเดือนละ: ฿8,560</text>
+  <text x="330" y="278" font-family="'Prompt', sans-serif" font-size="12" fill="#cbd5e1">แถมฟิล์มกรองแสงรอบคัน</text>
+</svg>

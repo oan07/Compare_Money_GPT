@@ -1,0 +1,61 @@
+[Mon Oct  5 16:45:34 2026] PHP 8.2.12 Development Server (http://127.0.0.1:8767) started
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58823 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58823 [200]: GET /login.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58823 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58824 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58824 [302]: POST /login.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58824 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58826 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58826 [200]: GET /index.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58826 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58827 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58827 [200]: GET /api/sync.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58827 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58829 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58829 [200]: POST /api/sync.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58829 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58831 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58831 [200]: POST /api/project-extras.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58831 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58833 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58833 [200]: GET /api/project-extras.php?project_id=test-goal
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58833 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58835 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58835 [200]: POST /api/project-extras.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58835 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58837 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58837 [200]: GET /api/project-extras.php?project_id=test-goal
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58837 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58839 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58839 [200]: GET /api/project-extras.php?photo=1
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58839 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58841 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58841 [200]: DELETE /api/project-extras.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58841 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58843 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58843 [200]: GET /api/project-extras.php?project_id=test-goal
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58843 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58845 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58845 [200]: GET /api/project-extras.php?project_id=test-goal&trash=1
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58845 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58847 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58847 [200]: PATCH /api/project-extras.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58847 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58849 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58849 [200]: DELETE /api/project-extras.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58849 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58851 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58851 [200]: GET /api/project-extras.php?project_id=test-goal
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58851 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58853 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58853 [200]: GET /api/project-extras.php?project_id=test-goal&trash=1
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58853 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58855 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58855 [200]: PATCH /api/project-extras.php
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58855 Closing
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58857 Accepted
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58857 [401]: GET /api/project-extras.php?photo=1
+[Mon Oct  5 16:45:34 2026] 127.0.0.1:58857 Closing
+[Mon Oct  5 16:45:35 2026] 127.0.0.1:58858 Accepted
+[Mon Oct  5 16:45:35 2026] 127.0.0.1:58858 [422]: POST /api/project-extras.php
+[Mon Oct  5 16:45:35 2026] 127.0.0.1:58858 Closing

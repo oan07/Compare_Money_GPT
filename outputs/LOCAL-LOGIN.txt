@@ -1,0 +1,4 @@
+Local URL: http://localhost/Compare_Money_GPT/
+Username: admin
+Password: ef519c10ce755e9992cb
+Keep this file private. Do not upload outputs/ or work/ to hosting.

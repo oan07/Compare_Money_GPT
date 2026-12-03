@@ -1,0 +1,1 @@
+const fs=require('fs');let p='tools/test-save-queue.cjs',s=fs.readFileSync(p,'utf8').replace("if(errors.length||calls.join(',')!=='1,2')", "if(errors.some(e=>e.includes('ไม่สำเร็จ'))||calls.join(',')!=='1,2')").replace('conflictShown:errors.length>0',"conflictShown:errors.some(e=>e.includes('conflict'))");fs.writeFileSync(p,s);

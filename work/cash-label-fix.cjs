@@ -1,0 +1,1 @@
+const fs=require('fs');let p='api/investment-math.php',s=fs.readFileSync(p,'utf8').replace("        if ((str_starts_with($linked['card_id'],'cash_')", "        $r['cash_profit']=str_starts_with($linked['card_id'],'cash_') || $linked['card_id']==='cash';\n        if ((str_starts_with($linked['card_id'],'cash_')");fs.writeFileSync(p,s);

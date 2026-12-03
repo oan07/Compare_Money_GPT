@@ -1,0 +1,3 @@
+ALTER TABLE investments ADD COLUMN item_snapshot LONGTEXT NULL;
+ALTER TABLE investments ADD COLUMN archived TINYINT NOT NULL DEFAULT 0;
+ALTER TABLE investments ADD COLUMN archive_reason VARCHAR(40) NULL;

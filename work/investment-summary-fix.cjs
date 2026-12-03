@@ -1,0 +1,7 @@
+const fs=require('fs');let p='assets/js/investments.js',s=fs.readFileSync(p,'utf8');const filter="  const filter=document.getElementById('portfolio-source').value;";const display=s.match(/  const displayed=portfolio.filter\(.*?;\r?\n/)[0];s=s.replace(filter,'').replace(display,'');s=s.replace('  const s = portfolioSummary;',filter+'\n'+display+`  const s={count:displayed.length,cost:0,net:0,unvalued:0,card:{cost:0,net:0},personal:{cost:0,net:0},system:{cost:0,net:0}};
+  for(const r of displayed){s.cost+=Number(r.cost);s[r.funding_type].cost+=Number(r.cost);if(r.net_profit===null){s.unvalued++;continue;}s.net+=Number(r.net_profit);s[r.funding_type].net+=Number(r.net_profit);}
+`);s=s.replace('el.textContent=formatMoney(s.cost);','el.textContent=formatMoney(portfolioSummary.cost);').replace("count.textContent=s.count+' รายการสินทรัพย์';","count.textContent=portfolioSummary.count+' รายการลงทุน';");fs.writeFileSync(p,s);
+p='tools/test-card-investments.php';s=fs.readFileSync(p,'utf8').replace(' echo "PASS:',` $p->prepare('INSERT INTO investment_card_exclusions(item_id) VALUES(?)')->execute([$id]);
+ $p->prepare('DELETE FROM investments WHERE id=?')->execute([$r['id']]);
+ syncCardInvestments($p);$q->execute([$id]);if($q->fetch())throw new Exception('Deleted investment resurrected');
+ echo "PASS:`).replace('manual edits preserved','manual edits preserved, deleted investments stay deleted');fs.writeFileSync(p,s);

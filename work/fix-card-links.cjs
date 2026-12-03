@@ -1,0 +1,3 @@
+const fs=require('fs');let p='api/sync.php',s=fs.readFileSync(p,'utf8').replace("require_once __DIR__ . '/db.php';","require_once __DIR__ . '/db.php';\nrequire_once __DIR__ . '/card-investments.php';").replace('        $pdo->commit();','        syncCardInvestments($pdo);\n        $pdo->commit();');fs.writeFileSync(p,s);
+p='assets/js/app.js';s=fs.readFileSync(p,'utf8').replace("    success = true;\n  } catch", "    success = true;\n    if (typeof loadInvestments==='function') await loadInvestments();\n  } catch");fs.writeFileSync(p,s);
+p='views/app.html';s=fs.readFileSync(p,'utf8').replace('style="display:none" id="btn-subnav-simulator"','id="btn-subnav-simulator"');fs.writeFileSync(p,s);

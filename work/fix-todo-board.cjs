@@ -1,0 +1,1 @@
+const fs=require('fs');let p='api/todos.php',s=fs.readFileSync(p,'utf8').replace("prepare('UPDATE todos SET completed=?,board_status=IF(?=1,'done','todo') WHERE id=? AND user_id=?')",'prepare("UPDATE todos SET completed=?,board_status=IF(?=1,\'done\',\'todo\') WHERE id=? AND user_id=?")');fs.writeFileSync(p,s);

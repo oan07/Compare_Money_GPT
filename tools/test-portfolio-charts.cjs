@@ -1,0 +1,21 @@
+const fs=require('fs'),vm=require('vm'),assert=require('assert');
+const charts=new Map(),calls=[];
+const context={document:{body:{classList:{contains:()=>true}},getElementById:id=>({id,hidden:false})},formatMoney:n=>String(n),Chart:class {constructor(canvas,options){this.options=options;charts.set(canvas.id,this);}destroy(){}},calls};
+vm.createContext(context);
+vm.runInContext(fs.readFileSync('assets/js/portfolio-charts.js','utf8'),context);
+vm.runInContext('showPortfolioRecords=options=>calls.push(options)',context);
+context.records=[{id:'unknown',description:'Unknown asset',cost:100,funding_type:'card',effective_value:null,net_profit:null,status:'holding'},{id:'sold-loss',description:'Sold loss',cost:200,funding_type:'personal',effective_value:150,net_profit:-60,status:'sold'},{id:'held-profit',description:'Held profit',cost:300,funding_type:'personal',effective_value:400,net_profit:90,status:'holding'}];
+vm.runInContext('renderPortfolioCharts(records)',context);
+assert.equal(charts.size,4);
+assert.deepEqual(Array.from(charts.get('portfolio-chart-source').options.data.datasets[0].data),[100,500,0]);
+assert.deepEqual(Array.from(charts.get('portfolio-chart-values').options.data.datasets[0].data),[100,200,300]);
+assert.deepEqual(Array.from(charts.get('portfolio-chart-profit').options.data.datasets[0].data),[-60,90]);
+assert.deepEqual(Array.from(charts.get('portfolio-chart-status').options.data.datasets[0].data),[-60,90]);
+charts.get('portfolio-chart-profit').options.options.onClick({},[{index:0}]);assert.equal(calls.pop().id,'sold-loss');
+charts.get('portfolio-chart-values').options.options.onClick({},[{index:0}]);assert.equal(calls.pop().id,'unknown');
+charts.get('portfolio-chart-source').options.options.onClick({},[{index:1}]);assert.equal(calls.pop().source,'personal');
+charts.get('portfolio-chart-status').options.options.onClick({},[{index:1}]);assert.equal(calls.pop().status,'holding');
+vm.runInContext('renderPortfolioCharts([])',context);
+assert.equal(vm.runInContext('portfolioCharts.size',context),0);
+console.log('PASS: four graphs, source totals, unknown values, negative/positive profit, exact record links after filtering, empty state');
+
